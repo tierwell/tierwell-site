@@ -516,7 +516,7 @@ const { useState, useEffect, useCallback, useMemo, useRef } = React;
 // (see the setup guide). Its own Google Sheet, Apps Script project, and
 // session store — nothing else reads or writes this data.
 // =====================================================================
-const API_URL = "PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE";
+const API_URL = "https://script.google.com/macros/s/AKfycbzZBkTZ2FZoQ8D8xk4aJVagN8hjyXJPYXytyms1yCuEsAoNXpZUtYcTKYyiZn0bKlwozw/exec";
 // Must match Code.gs's GOOGLE_CLIENT_ID for this app.
 const GOOGLE_CLIENT_ID = "PASTE_YOUR_GOOGLE_OAUTH_CLIENT_ID_HERE";
 // Browser (HTTP-referrer-restricted) Google Maps API key, for mileage
@@ -526,7 +526,7 @@ const GOOGLE_CLIENT_ID = "PASTE_YOUR_GOOGLE_OAUTH_CLIENT_ID_HERE";
 // the key's allowed referrers. Leave the placeholder in place to fall back
 // to plain manual mileage entry (no autocomplete, no auto-calculated
 // distance).
-const GOOGLE_MAPS_BROWSER_API_KEY = "PASTE_YOUR_GOOGLE_MAPS_BROWSER_KEY_HERE";
+const GOOGLE_MAPS_BROWSER_API_KEY = "AIzaSyAou_JIQ4LiE5JABppdHnrzLqhOOjoZh7U";
 
 // Quick-select starting points for mileage entries — e.g. a home office or
 // other place you regularly start drives from. Add, remove, or edit these
@@ -1926,6 +1926,16 @@ function MileageForm({ initial, defaultMileageRate, purposeOptions, endLocationO
     );
   }
 
+  // Start loading the Maps JS bootstrap as soon as this form opens, rather
+  // than waiting for the first keystroke in an address field — it's a
+  // network fetch that takes a moment, and both the autocomplete dropdown
+  // below and Calculate miles need window.google.maps ready before they can
+  // do anything.
+  useEffect(() => {
+    if (!hasMapsKey) return;
+    loadGoogleMaps(GOOGLE_MAPS_BROWSER_API_KEY).catch(() => {});
+  }, [hasMapsKey]);
+
   // Address autocomplete: Google retired the old google.maps.places.Autocomplete
   // widget for new Cloud projects (not available to new customers as of March
   // 2025), and its replacement (PlaceAutocompleteElement) is a web component
@@ -1991,10 +2001,13 @@ function MileageForm({ initial, defaultMileageRate, purposeOptions, endLocationO
   async function calculateDistance() {
     setErr('');
     if (!form.StartLocation || !form.EndLocation) { setErr('Enter both a start and end location first.'); return; }
-    if (!window.google || !window.google.maps) { setErr('Google Maps is still loading — try again in a moment.'); return; }
-    const stopAddresses = form.Stops.map(s => s.trim()).filter(Boolean);
+    if (!hasMapsKey) { setErr('Google Maps is still loading — try again in a moment.'); return; }
     setCalculating(true);
     try {
+      // Rather than failing if the Maps JS bootstrap (kicked off when this
+      // form opened) hasn't finished yet, just wait for it here.
+      await loadGoogleMaps(GOOGLE_MAPS_BROWSER_API_KEY);
+      const stopAddresses = form.Stops.map(s => s.trim()).filter(Boolean);
       let totalMeters;
       if (stopAddresses.length === 0) {
         // Common case: a plain two-point drive. Google retired the old
