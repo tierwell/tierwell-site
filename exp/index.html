@@ -229,6 +229,10 @@
   .search-result strong { display:block; font-size:12px; color:#0f172a; }
   .search-result span { display:block; margin-top:2px; font-size:11px; color:#64748b; }
   .search-empty { padding:12px 10px; font-size:12px; color:#64748b; }
+  .address-field-wrap { position:relative; }
+  .address-suggest-list { position:absolute; left:0; right:0; top:calc(100% + 4px); max-height:220px; overflow:auto; background:#fff; border:1px solid var(--line); border-radius:10px; box-shadow:0 14px 35px rgba(15,23,42,.14); padding:4px; z-index:70; }
+  .address-suggest-item { width:100%; text-align:left; border:0; background:transparent; padding:8px 10px; border-radius:7px; cursor:pointer; font-size:13px; color:#0f172a; }
+  .address-suggest-item:hover { background:var(--teal-wash); }
 
   @media (max-width:860px) {
     .sidebar { transform:translateX(-100%); transition:transform .2s ease; box-shadow:0 20px 50px rgba(8,30,61,.25); }
@@ -512,15 +516,17 @@ const { useState, useEffect, useCallback, useMemo, useRef } = React;
 // (see the setup guide). Its own Google Sheet, Apps Script project, and
 // session store — nothing else reads or writes this data.
 // =====================================================================
-const API_URL = "https://script.google.com/macros/s/AKfycbzZBkTZ2FZoQ8D8xk4aJVagN8hjyXJPYXytyms1yCuEsAoNXpZUtYcTKYyiZn0bKlwozw/exec";
+const API_URL = "PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE";
 // Must match Code.gs's GOOGLE_CLIENT_ID for this app.
-const GOOGLE_CLIENT_ID = "629313543155-s4gt3h67jdphnn6dq14ep4okl793pjj9.apps.googleusercontent.com";
+const GOOGLE_CLIENT_ID = "PASTE_YOUR_GOOGLE_OAUTH_CLIENT_ID_HERE";
 // Browser (HTTP-referrer-restricted) Google Maps API key, for mileage
 // address autocomplete/distance calculation. Needs the Places API and
-// Distance Matrix API enabled, and this app's domain added to the key's
-// allowed referrers. Leave the placeholder in place to fall back to plain
-// manual mileage entry (no autocomplete, no auto-calculated distance).
-const GOOGLE_MAPS_BROWSER_API_KEY = "AIzaSyA4G2LXU0IQvab9GB8YmQKPcOSoWg5JW8o";
+// Routes API enabled (the old Distance Matrix API can no longer be enabled
+// for new Cloud projects as of Oct 2026), and this app's domain added to
+// the key's allowed referrers. Leave the placeholder in place to fall back
+// to plain manual mileage entry (no autocomplete, no auto-calculated
+// distance).
+const GOOGLE_MAPS_BROWSER_API_KEY = "PASTE_YOUR_GOOGLE_MAPS_BROWSER_KEY_HERE";
 
 // Quick-select starting points for mileage entries — e.g. a home office or
 // other place you regularly start drives from. Add, remove, or edit these
@@ -1881,9 +1887,13 @@ function MileageForm({ initial, defaultMileageRate, purposeOptions, endLocationO
   const [err, setErr] = useState('');
   const [roundTrip, setRoundTrip] = useState(false);
   const [calculating, setCalculating] = useState(false);
-  const startInputRef = useRef(null);
-  const endInputRef = useRef(null);
-  const stopInputRefs = useRef([]);
+  // Headless address-autocomplete state: which field's dropdown is open
+  // ('start' | 'end' | 'stop-<idx>') and its current suggestions. Only one
+  // field's dropdown is ever open at a time, since only one input can be
+  // focused.
+  const [addressSuggest, setAddressSuggest] = useState(null);
+  const suggestDebounceRef = useRef(null);
+  const placesSessionTokenRef = useRef(null);
   const isMobilePage = variant === 'page';
   const hasMapsKey = GOOGLE_MAPS_BROWSER_API_KEY && GOOGLE_MAPS_BROWSER_API_KEY.indexOf('PASTE_YOUR') !== 0;
   const computedAmount = Number(form.Miles || 0) * Number(form.MileageRate || 0);
@@ -1916,47 +1926,67 @@ function MileageForm({ initial, defaultMileageRate, purposeOptions, endLocationO
     );
   }
 
-  useEffect(() => {
-    if (!hasMapsKey) return;
-    let cancelled = false;
-    loadGoogleMaps(GOOGLE_MAPS_BROWSER_API_KEY).then(google => {
-      if (cancelled) return;
-      if (startInputRef.current && !startInputRef.current._bddAutocomplete) {
-        const ac = new google.maps.places.Autocomplete(startInputRef.current, { fields:['formatted_address'] });
-        ac.addListener('place_changed', () => {
-          const place = ac.getPlace();
-          set('StartLocation', (place && place.formatted_address) || startInputRef.current.value);
+  // Address autocomplete: Google retired the old google.maps.places.Autocomplete
+  // widget for new Cloud projects (not available to new customers as of March
+  // 2025), and its replacement (PlaceAutocompleteElement) is a web component
+  // that supplies its own input rather than attaching to one of ours. So this
+  // calls the headless AutocompleteSuggestion API directly from each input's
+  // onChange below and renders our own small dropdown (see addressSuggest
+  // state above) — keeps these as plain, always-editable text inputs with the
+  // same manual-entry fallback as before, just with our own suggestion list
+  // instead of Google's built-in one.
+  function fetchAddressSuggestions(key, query) {
+    if (suggestDebounceRef.current) { clearTimeout(suggestDebounceRef.current); suggestDebounceRef.current = null; }
+    if (!hasMapsKey || !query || query.trim().length < 3) {
+      setAddressSuggest(prev => (prev && prev.key === key) ? null : prev);
+      return;
+    }
+    suggestDebounceRef.current = setTimeout(async () => {
+      try {
+        const google = await loadGoogleMaps(GOOGLE_MAPS_BROWSER_API_KEY);
+        const { AutocompleteSuggestion, AutocompleteSessionToken } = await google.maps.importLibrary('places');
+        if (!placesSessionTokenRef.current) placesSessionTokenRef.current = new AutocompleteSessionToken();
+        const { suggestions } = await AutocompleteSuggestion.fetchAutocompleteSuggestions({
+          input: query,
+          sessionToken: placesSessionTokenRef.current
         });
-        startInputRef.current._bddAutocomplete = ac;
+        const preds = (suggestions || []).map(s => s.placePrediction).filter(Boolean).slice(0, 5);
+        setAddressSuggest({ key, items: preds });
+      } catch (e) {
+        setAddressSuggest(prev => (prev && prev.key === key) ? null : prev);
       }
-      if (endInputRef.current && !endInputRef.current._bddAutocomplete) {
-        const ac2 = new google.maps.places.Autocomplete(endInputRef.current, { fields:['formatted_address'] });
-        ac2.addListener('place_changed', () => {
-          const place = ac2.getPlace();
-          set('EndLocation', (place && place.formatted_address) || endInputRef.current.value);
-        });
-        endInputRef.current._bddAutocomplete = ac2;
-      }
-      // Same live autocomplete-as-you-type on each stop field as Start/End
-      // get. Each input keeps its own listener wired once (guarded by
-      // _bddAutocomplete below); the listener reads the stop's index off the
-      // element itself at fire time (not a captured closure variable) so it
-      // still targets the right array slot after stops are added/removed
-      // and this list's indices shift.
-      stopInputRefs.current.forEach(el => {
-        if (el && !el._bddAutocomplete) {
-          const ac3 = new google.maps.places.Autocomplete(el, { fields:['formatted_address'] });
-          ac3.addListener('place_changed', () => {
-            const place = ac3.getPlace();
-            const idx = Number(el.dataset.stopIndex);
-            updateStop(idx, (place && place.formatted_address) || el.value);
-          });
-          el._bddAutocomplete = ac3;
-        }
-      });
-    }).catch(() => {});
-    return () => { cancelled = true; };
-  }, [hasMapsKey, form.Stops.length]);
+    }, 300);
+  }
+  async function selectAddressSuggestion(key, pred) {
+    setAddressSuggest(null);
+    let formatted = (pred.text && pred.text.text) || '';
+    try {
+      const place = pred.toPlace();
+      await place.fetchFields({ fields: ['formattedAddress'] });
+      if (place.formattedAddress) formatted = place.formattedAddress;
+    } catch (e) {
+      // Fall back to the prediction's own display text (set above) rather
+      // than blocking the user from picking it at all.
+    }
+    placesSessionTokenRef.current = null; // next search starts a fresh billing session
+    if (key === 'start') set('StartLocation', formatted);
+    else if (key === 'end') set('EndLocation', formatted);
+    else if (key.indexOf('stop-') === 0) updateStop(Number(key.slice(5)), formatted);
+  }
+  function hideAddressSuggestions(key) {
+    // Slight delay so a suggestion's onMouseDown (which fires first) can
+    // still complete the selection before this clears the list.
+    setTimeout(() => setAddressSuggest(prev => (prev && prev.key === key) ? null : prev), 150);
+  }
+  function renderAddressSuggestions(key) {
+    if (!addressSuggest || addressSuggest.key !== key || !addressSuggest.items.length) return null;
+    return h('div', { className:'address-suggest-list' },
+      addressSuggest.items.map((pred, i) => h('button', {
+        type:'button', key: pred.placeId || i, className:'address-suggest-item',
+        onMouseDown: e => { e.preventDefault(); selectAddressSuggestion(key, pred); }
+      }, (pred.text && pred.text.text) || ''))
+    );
+  }
 
   async function calculateDistance() {
     setErr('');
@@ -1967,24 +1997,23 @@ function MileageForm({ initial, defaultMileageRate, purposeOptions, endLocationO
     try {
       let totalMeters;
       if (stopAddresses.length === 0) {
-        // Common case: a plain two-point drive. Kept on the simpler
-        // DistanceMatrixService call rather than routing it through
-        // Directions too, to avoid changing behavior for the vast majority
-        // of existing trips.
-        const service = new google.maps.DistanceMatrixService();
-        const response = await new Promise((resolve, reject) => {
-          service.getDistanceMatrix({
-            origins: [form.StartLocation],
-            destinations: [form.EndLocation],
-            travelMode: google.maps.TravelMode.DRIVING,
-            unitSystem: google.maps.UnitSystem.IMPERIAL
-          }, (result, status) => {
-            if (status === 'OK') resolve(result); else reject(new Error('Could not calculate a route between those two locations.'));
-          });
+        // Common case: a plain two-point drive. Google retired the old
+        // DistanceMatrixService for new Cloud projects (it can no longer be
+        // enabled there as of Oct 2026) in favor of the Routes library's
+        // RouteMatrix class, so that's what this calls instead.
+        const { RouteMatrix, RouteMatrixItemCondition } = await google.maps.importLibrary('routes');
+        const { matrix } = await RouteMatrix.computeRouteMatrix({
+          origins: [form.StartLocation],
+          destinations: [form.EndLocation],
+          travelMode: google.maps.TravelMode.DRIVING,
+          units: google.maps.UnitSystem.IMPERIAL,
+          fields: ['distanceMeters', 'condition']
         });
-        const element = response.rows[0] && response.rows[0].elements[0];
-        if (!element || element.status !== 'OK') throw new Error('Could not calculate a route between those two locations.');
-        totalMeters = element.distance.value;
+        const item = matrix.rows[0] && matrix.rows[0].items[0];
+        if (!item || item.condition !== RouteMatrixItemCondition.ROUTE_EXISTS || typeof item.distanceMeters !== 'number') {
+          throw new Error('Could not calculate a route between those two locations.');
+        }
+        totalMeters = item.distanceMeters;
       } else {
         // Multi-stop: DirectionsService returns one leg per hop (Start ->
         // Stop 1 -> ... -> End) — sum every leg's distance for the total.
@@ -1998,14 +2027,13 @@ function MileageForm({ initial, defaultMileageRate, purposeOptions, endLocationO
           }, (result, status) => {
             if (status === 'OK') { resolve(result); return; }
             // Surface Google's actual status rather than a generic message —
-            // Directions is a separate API from Places/Distance Matrix on a
-            // Google Cloud key, so REQUEST_DENIED here almost always means
-            // it just isn't enabled/allowed yet for this key, not a bad
-            // address.
+            // Directions is a separate API from Places/Routes on a Google
+            // Cloud key, so REQUEST_DENIED here almost always means it just
+            // isn't enabled/allowed yet for this key, not a bad address.
             reject(new Error(
               'Could not calculate a route through all of those stops (Google returned "' + status + '"). ' +
               (status === 'REQUEST_DENIED'
-                ? 'In Google Cloud Console, check that this browser key’s API restrictions include the "Directions API" — it’s a separate one from Places/Distance Matrix, so it usually needs enabling on its own the first time a multi-stop trip is calculated.'
+                ? 'In Google Cloud Console, check that this browser key’s API restrictions include the "Directions API" — it’s a separate one from Places/Routes, so it usually needs enabling on its own the first time a multi-stop trip is calculated.'
                 : status === 'NOT_FOUND'
                   ? 'One of the stop addresses (or the start/end) couldn’t be matched to a real place — double-check they’re typed correctly.'
                   : status === 'ZERO_RESULTS'
@@ -2104,7 +2132,15 @@ function MileageForm({ initial, defaultMileageRate, purposeOptions, endLocationO
     h('div', { className:'field' },
       h('label', null, 'Start location'),
       h('div', { style:{ marginBottom:'8px' } }, locationShortcuts('StartLocation', form.StartLocation)),
-      h('input', { type:'text', className:'input', list:'end-location-options', ref:startInputRef, value:form.StartLocation, onChange:e => set('StartLocation', e.target.value), placeholder:'Type or search an address' })
+      h('div', { className:'address-field-wrap' },
+        h('input', {
+          type:'text', className:'input', list:'end-location-options', value:form.StartLocation,
+          onChange:e => { set('StartLocation', e.target.value); fetchAddressSuggestions('start', e.target.value); },
+          onBlur:() => hideAddressSuggestions('start'),
+          placeholder:'Type or search an address'
+        }),
+        renderAddressSuggestions('start')
+      )
     ),
     // Optional stops between Start and End, capped at 3 (5 points total on
     // the trip). Collapsed behind "+ Add a stop" by default so an ordinary
@@ -2114,13 +2150,15 @@ function MileageForm({ initial, defaultMileageRate, purposeOptions, endLocationO
       form.Stops.length > 0 && form.Stops.map((stop, idx) => h('div', {
         key: idx, style:{ display:'flex', gap:'6px', alignItems:'center', marginBottom:'6px' }
       },
-        h('input', {
-          type:'text', className:'input', list:'end-location-options', value:stop,
-          ref: el => { stopInputRefs.current[idx] = el; },
-          'data-stop-index': idx,
-          onChange:e => updateStop(idx, e.target.value),
-          placeholder:'Stop ' + (idx + 1) + ' address'
-        }),
+        h('div', { className:'address-field-wrap', style:{ flex:'1 1 auto' } },
+          h('input', {
+            type:'text', className:'input', list:'end-location-options', value:stop,
+            onChange:e => { updateStop(idx, e.target.value); fetchAddressSuggestions('stop-' + idx, e.target.value); },
+            onBlur:() => hideAddressSuggestions('stop-' + idx),
+            placeholder:'Stop ' + (idx + 1) + ' address'
+          }),
+          renderAddressSuggestions('stop-' + idx)
+        ),
         h('button', { type:'button', className:'mobile-link-btn', onClick:() => removeStop(idx), 'aria-label':'Remove stop ' + (idx + 1), title:'Remove this stop' }, '✕')
       )),
       form.Stops.length < MAX_STOPS && h('button', {
@@ -2133,7 +2171,15 @@ function MileageForm({ initial, defaultMileageRate, purposeOptions, endLocationO
     // them (e.g. Home -> Client site -> Home on a multi-stop day).
     h('div', { className:'field' },
       h('label', null, 'End location'),
-      h('input', { type:'text', className:'input', list:'end-location-options', ref:endInputRef, value:form.EndLocation, onChange:e => set('EndLocation', e.target.value), placeholder:'e.g. Client office, Boston, MA' }),
+      h('div', { className:'address-field-wrap' },
+        h('input', {
+          type:'text', className:'input', list:'end-location-options', value:form.EndLocation,
+          onChange:e => { set('EndLocation', e.target.value); fetchAddressSuggestions('end', e.target.value); },
+          onBlur:() => hideAddressSuggestions('end'),
+          placeholder:'e.g. Client office, Boston, MA'
+        }),
+        renderAddressSuggestions('end')
+      ),
       endLocationOptions && endLocationOptions.length > 0 && h('datalist', { id:'end-location-options' }, endLocationOptions.map(v => h('option', { key:v, value:v })))
     ),
     h('div', { className:'field' },
