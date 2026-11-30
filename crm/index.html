@@ -1,1 +1,1081 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Tierwell CRM — Tierwell, LLC</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tierwell CRM">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+:root{
+  --ink:#16181b;--ink2:#3d4148;--muted:#787d85;--faint:#a3a7ad;
+  --line:#e8e7e3;--line2:#d9d8d3;--bg:#f7f7f5;--card:#fff;
+  --accent:#24453b;--accent2:#2f6b5a;--accent-soft:#e6efeb;
+  --job:#4f4386;--job-soft:#ecebf6;
+  --red:#b42318;--red-soft:#fdecea;--amber:#9a5b00;--amber-soft:#fdf3e1;
+  --r:10px;--shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.04);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+input,select,textarea{font:inherit;color:inherit}
+a{color:var(--accent2);text-decoration:none}a:hover{text-decoration:underline}
+.muted{color:var(--muted)}
+.sp{flex:1}
 
+/* header */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:20px;padding:0 24px;height:56px;background:#fff;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+.wordmark{font-weight:600;letter-spacing:.26em;font-size:13px}
+.brand-sub{font-size:12px;color:var(--muted);letter-spacing:.06em}
+.demo-pill{font-size:11px;background:var(--amber-soft);color:var(--amber);padding:2px 8px;border-radius:99px;margin-left:4px;letter-spacing:0}
+.nav{display:flex;gap:2px;flex:1;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav-btn{border:0;background:none;padding:7px 12px;border-radius:8px;color:var(--muted);font-weight:500;white-space:nowrap}
+.nav-btn:hover{color:var(--ink);background:var(--bg)}
+.nav-btn.on{color:var(--ink);background:var(--bg)}
+.top-right{display:flex;align-items:center;gap:10px;position:relative}
+.avatar{width:32px;height:32px;border-radius:50%;border:1px solid var(--line2);background:var(--accent-soft);color:var(--accent);font-weight:600;padding:0}
+.menu{position:absolute;right:0;top:44px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.12);padding:6px;min-width:210px;z-index:40}
+.menu.left{right:42px}
+.menu button,.menu a{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:6px;color:var(--ink);font-size:14px}
+.menu button:hover,.menu a:hover{background:var(--bg);text-decoration:none}
+.menu .mh{font-size:12px;color:var(--muted);padding:6px 10px 4px;overflow:hidden;text-overflow:ellipsis}
+.menu hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);background:#fff;border-radius:8px;padding:7px 12px;font-weight:500;line-height:1.2;white-space:nowrap}
+.btn:hover{border-color:#bdbcb6}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--accent2);border-color:var(--accent2)}
+.btn.ghost{background:transparent;border-color:transparent}
+.btn.ghost:hover{background:var(--bg)}
+.btn.sm{padding:4px 9px;font-size:12.5px}
+.btn.danger{color:var(--red)}
+.x{border:0;background:none;font-size:22px;line-height:1;color:var(--muted);padding:2px 6px;border-radius:6px}
+.x:hover{background:var(--bg);color:var(--ink)}
+
+/* layout */
+main{max-width:1320px;margin:0 auto;padding:24px 24px 96px}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px;flex-wrap:wrap}
+h1{font-size:22px;font-weight:600;margin:0;letter-spacing:-.01em}
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.seg{display:inline-flex;background:#fff;border:1px solid var(--line2);border-radius:8px;padding:2px}
+.seg button{border:0;background:none;padding:5px 12px;border-radius:6px;color:var(--muted);font-weight:500}
+.seg button.on{background:var(--ink);color:#fff}
+.search{border:1px solid var(--line2);border-radius:8px;padding:7px 12px;width:220px;background:#fff}
+.search:focus,.fld input:focus,.fld select:focus,.fld textarea:focus{outline:2px solid var(--accent-soft);border-color:var(--accent2)}
+
+/* KPIs + panels */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.kpi-l{font-size:12px;color:var(--muted);font-weight:500}
+.kpi-v{font-size:24px;font-weight:600;letter-spacing:-.01em;margin-top:2px;font-variant-numeric:tabular-nums}
+.kpi-s{font-size:12px;color:var(--muted);margin-top:1px;min-height:17px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid2>div{min-width:0}
+.panel{background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:16px}
+.panel-h{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.panel-h h2{font-size:14px;margin:0;font-weight:600}
+.count{font-size:12px;color:var(--muted);background:var(--bg);border-radius:99px;padding:1px 8px}
+.count.red{background:var(--red-soft);color:var(--red)}
+.empty{padding:18px 16px;color:var(--faint);font-size:13px}
+
+/* rows */
+.row{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);cursor:pointer}
+.row:last-child{border-bottom:0}
+.row:hover{background:#fbfbfa}
+.row-main{flex:1;min-width:0}
+.row-title{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-sub{font-size:12.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-actions{display:flex;gap:4px}
+.tb{font-size:11px;font-weight:600;padding:2px 7px;border-radius:5px;white-space:nowrap}
+.tb-Client{background:var(--accent-soft);color:var(--accent)}
+.tb-Job{background:var(--job-soft);color:var(--job)}
+.due{font-size:12.5px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.due-over{color:var(--red);font-weight:600}
+.due-today{color:var(--amber);font-weight:600}
+.due-soon{color:var(--ink2)}
+.chip{font-size:11.5px;background:var(--bg);border:1px solid var(--line);color:var(--ink2);padding:1px 7px;border-radius:99px;white-space:nowrap}
+.pri{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--faint);flex:none}
+.pri-High{background:var(--red)}.pri-Medium{background:#d39b2a}.pri-Low{background:#b9bcc1}
+
+/* board */
+.board-wrap{margin-bottom:26px}
+.board-h{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.board-h h2{font-size:15px;margin:0;font-weight:600}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(148px,1fr);gap:10px;overflow-x:auto;padding-bottom:6px}
+.col{background:#efefec;border-radius:var(--r);display:flex;flex-direction:column;min-height:140px}
+.col-closed{background:#f2f2ef;opacity:.92}
+.col.over{outline:2px dashed var(--accent2);outline-offset:-2px}
+.col-h{display:flex;justify-content:space-between;gap:6px;padding:10px 12px 6px;font-size:12.5px;font-weight:600}
+.col-h .muted{font-weight:500}
+.col-body{padding:4px 8px 10px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px 10px;cursor:pointer;box-shadow:0 1px 1px rgba(0,0,0,.03)}
+.card:hover{border-color:var(--line2);box-shadow:var(--shadow)}
+.card.dragging{opacity:.4}
+.card-co{font-weight:600;font-size:13px}
+.card-t{font-size:12.5px;color:var(--ink2);margin-top:1px}
+.card-f{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:7px;font-size:12px;color:var(--muted)}
+.card-f .sp{flex:1}
+
+/* tables */
+.tbl-wrap{background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:12px;font-weight:600;color:var(--muted);padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap;background:#fcfcfb}
+td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:#fbfbfa}
+td .sub{font-size:12px;color:var(--muted)}
+.links a{margin-right:8px;font-size:12.5px}
+
+/* activity feed */
+.day-h{font-size:12px;font-weight:600;color:var(--muted);margin:18px 0 8px;text-transform:uppercase;letter-spacing:.06em}
+.feed .row{align-items:flex-start}
+.type{font-size:11.5px;font-weight:600;color:var(--ink2);background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.type-Stage{color:var(--muted);font-weight:500}
+
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(20,22,25,.28);z-index:50}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100vw);background:#fff;z-index:51;overflow-y:auto;box-shadow:-10px 0 40px rgba(0,0,0,.12);padding:22px 24px 60px;animation:slide .16s ease-out}
+@keyframes slide{from{transform:translateX(24px);opacity:.6}to{transform:none;opacity:1}}
+.dr-h{display:flex;gap:12px;align-items:flex-start}
+.dr-h>div{flex:1;min-width:0}
+.dr-h h2{font-size:20px;margin:2px 0 2px;letter-spacing:-.01em}
+.eyebrow{font-size:11.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+.dr-actions{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 6px}
+.drawer h3{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin:22px 0 8px;display:flex;align-items:center;gap:8px}
+.drawer h3 .btn{margin-left:auto;text-transform:none;letter-spacing:0}
+.mini{border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.mini .row{padding:9px 12px}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin-top:6px}
+.fact-l{font-size:12px;color:var(--muted)}
+.fact-v{font-weight:500;overflow-wrap:anywhere}
+.notes{white-space:pre-wrap;background:var(--bg);border-radius:8px;padding:10px 12px;color:var(--ink2)}
+.steps{display:flex;flex-wrap:wrap;gap:4px;margin-top:14px}
+.step{border:1px solid var(--line2);background:#fff;border-radius:99px;padding:4px 10px;font-size:12px;color:var(--muted)}
+.step:hover{border-color:var(--ink2);color:var(--ink)}
+.step.done{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
+.step.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.step.on.lost{background:var(--ink2);border-color:var(--ink2)}
+.drawer.job .step.done{background:var(--job-soft);color:var(--job)}
+.drawer.job .step.on{background:var(--job);border-color:var(--job)}
+.next{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-left:3px solid var(--accent2);border-radius:8px;padding:10px 12px;margin-top:14px}
+.drawer.job .next{border-left-color:var(--job)}
+.next>div{flex:1;min-width:0}
+.tl{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.tl:last-child{border-bottom:0}
+.tl-d{width:56px;flex:none;font-size:12px;color:var(--muted);padding-top:1px}
+.tl-b{flex:1;min-width:0}
+.tl-s{color:var(--ink2);white-space:pre-wrap}
+.tl-o{font-size:12.5px;color:var(--muted);margin-top:2px}
+
+/* modal + forms */
+#modal .scrim{z-index:60}
+.modal{position:fixed;z-index:61;left:50%;top:50%;transform:translate(-50%,-50%);width:min(620px,calc(100vw - 24px));max-height:calc(100vh - 32px);overflow:auto;background:#fff;border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.2);padding:20px 22px}
+.modal-h{display:flex;align-items:center;margin-bottom:12px}
+.modal-h h2{font-size:17px;margin:0;flex:1}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}
+.fld{display:flex;flex-direction:column;gap:5px;min-width:0}
+.fld.full,.fsec{grid-column:1/-1}
+.fld>span{font-size:12px;font-weight:600;color:var(--ink2)}
+.fld input,.fld select,.fld textarea{border:1px solid var(--line2);border-radius:8px;padding:8px 10px;background:#fff;width:100%}
+.fld textarea{resize:vertical}
+.fld .mt{margin-top:6px}
+.fld.err input,.fld.err select,.fld.err textarea{border-color:var(--red)}
+.fsec{font-size:11.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;border-top:1px solid var(--line);padding-top:12px;margin-top:4px}
+.modal-f{display:flex;gap:8px;margin-top:18px;align-items:center}
+
+/* misc */
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:80;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{background:var(--ink);color:#fff;padding:9px 14px;border-radius:9px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.2);animation:slide .16s ease-out}
+.toast.err{background:var(--red)}
+.signin{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.signin-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:40px 36px;width:min(380px,100%);text-align:center}
+.signin-card .wordmark{font-size:16px}
+.signin-card p{color:var(--muted);margin:10px 0 24px}
+#gbtn{display:flex;justify-content:center;min-height:44px}
+.signin-msg{margin-top:16px;font-size:13px;color:var(--red)}
+.loading{padding:60px 0;text-align:center;color:var(--muted)}
+.welcome{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:28px;margin-bottom:18px}
+.welcome h2{margin:0 0 6px;font-size:17px}
+.welcome p{margin:0 0 16px;color:var(--ink2)}
+
+@media (max-width:900px){
+  .kpis{grid-template-columns:1fr 1fr}
+  .grid2{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .top{flex-wrap:wrap;height:auto;padding:10px 14px 0;gap:10px}
+  .brand{flex:1}
+  .nav{order:3;flex-basis:100%;padding-bottom:6px}
+  main{padding:16px 14px 90px}
+  .search{width:100%}
+  .tools{width:100%}
+  .row-actions .ghost{display:none}
+  .row-title,.row-sub{white-space:normal}
+  .fgrid{grid-template-columns:1fr}
+  .fld{grid-column:1/-1}
+  .drawer{padding:18px 16px 60px}
+  .facts{grid-template-columns:1fr 1fr}
+  .hide-sm{display:none}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal"></div>
+<div id="toast"></div>
+
+<script>
+/* ===== Configure before deploying ===== */
+const CONFIG = {
+  API_URL: 'https://script.google.com/macros/s/AKfycby0SMDifklReJ0-FFPIk1IsIoVbrkFHgJuk8uFYW3WZaX8vvZITDmPHOGh8tLjuGMPk/exec',   // Apps Script web app URL ending in /exec. Blank = demo mode (data kept in this browser only).
+  CLIENT_ID: '629313543155-s4gt3h67jdphnn6dq14ep4okl793pjj9.apps.googleusercontent.com'  // Google OAuth client ID (Web application) with https://tierwell.ai as an authorized JS origin.
+};
+</script>
+
+<script>
+(function () {
+'use strict';
+
+/* ---------- constants ---------- */
+const DEMO = !CONFIG.API_URL;
+const STAGES = {
+  Client: [
+    { name: 'Target', p: 0 }, { name: 'Outreach', p: .05 }, { name: 'Conversation', p: .1 },
+    { name: 'Discovery', p: .25 }, { name: 'Proposal', p: .5 }, { name: 'Negotiation', p: .75 },
+    { name: 'Won', p: 1, closed: 'won' }, { name: 'Lost', p: 0, closed: 'lost' }
+  ],
+  Job: [
+    { name: 'Target' }, { name: 'Networking' }, { name: 'Applied' }, { name: 'Interviewing' },
+    { name: 'Final round' }, { name: 'Offer' }, { name: 'Accepted', closed: 'won' }, { name: 'Passed', closed: 'lost' }
+  ]
+};
+const TRACK_NAME = { Client: 'Tierwell clients', Job: 'Next role' };
+const JOB_ACTIVE = ['Applied', 'Interviewing', 'Final round', 'Offer'];
+const ACTIVITY_TYPES = ['Email', 'Call', 'Meeting', 'LinkedIn', 'Intro', 'Coffee', 'Proposal', 'Interview', 'Note'];
+const CONTACT_ROLES = ['', 'Champion', 'Decision maker', 'Hiring manager', 'Recruiter', 'Influencer', 'Referrer', 'Peer', 'Other'];
+const WARMTH = ['', 'Cold', 'Warm', 'Strong'];
+const SOURCES = ['', 'Network', 'Referral', 'Inbound', 'Outbound', 'Recruiter', 'Job posting', 'Event', 'Other'];
+const PRIORITIES = ['High', 'Medium', 'Low'];
+const SIZES = ['', '1–50', '51–200', '201–1,000', '1,001–5,000', '5,000+'];
+const FIT = [['', '—'], ['5', '5 · Ideal'], ['4', '4 · Strong'], ['3', '3 · Good'], ['2', '2 · Stretch'], ['1', '1 · Long shot']];
+const STALE_DAYS = 21;
+const FIELDS = {
+  Companies: ['name', 'website', 'linkedin', 'industry', 'size', 'location', 'tags', 'notes'],
+  Contacts: ['companyId', 'name', 'title', 'role', 'warmth', 'email', 'phone', 'linkedin', 'notes'],
+  Opportunities: ['companyId', 'track', 'title', 'stage', 'value', 'priority', 'fit', 'source', 'primaryContactId', 'nextAction', 'nextDate', 'targetDate', 'lostReason', 'notes'],
+  Activities: ['date', 'type', 'companyId', 'contactId', 'opportunityId', 'summary', 'outcome']
+};
+
+/* ---------- state ---------- */
+const S = {
+  data: { Companies: [], Contacts: [], Opportunities: [], Activities: [] },
+  view: 'today', track: 'All', q: '', drawer: null, menu: null, form: null,
+  token: null, user: null, sheetUrl: '', loading: true, screen: 'app', pending: [], drag: null
+};
+
+/* ---------- utils ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = p => p + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const pad = n => String(n).padStart(2, '0');
+const isoDay = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const today = () => isoDay(new Date());
+const nowIso = () => new Date().toISOString();
+const parseDay = s => { const m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
+const addDays = (day, n) => { const d = parseDay(day) || new Date(); d.setDate(d.getDate() + n); return isoDay(d); };
+const diffDays = (a, b) => { const x = parseDay(a), y = parseDay(b); return x && y ? Math.round((x - y) / 864e5) : null; };
+const fmtDate = s => {
+  const d = parseDay(s); if (!d) return '';
+  const o = { month: 'short', day: 'numeric' };
+  if (d.getFullYear() !== new Date().getFullYear()) o.year = 'numeric';
+  return d.toLocaleDateString('en-US', o);
+};
+const dueLabel = s => {
+  const n = diffDays(s, today()); if (n === null) return '';
+  if (n === 0) return 'Today'; if (n === 1) return 'Tomorrow'; if (n === -1) return 'Yesterday';
+  if (n < 0) return `${-n}d overdue`;
+  if (n < 7) return parseDay(s).toLocaleDateString('en-US', { weekday: 'short' });
+  return fmtDate(s);
+};
+const dueClass = s => { const n = diffDays(s, today()); if (n === null) return ''; return n < 0 ? 'due-over' : n === 0 ? 'due-today' : n <= 7 ? 'due-soon' : ''; };
+const money = n => {
+  n = Number(n) || 0; if (!n) return '';
+  if (n >= 1e6) return '$' + (+(n / 1e6).toFixed(1)) + 'M';
+  if (n >= 1e3) return '$' + Math.round(n / 1e3) + 'K';
+  return '$' + Math.round(n);
+};
+const href = u => { u = String(u || '').trim(); if (!u) return ''; return /^https?:\/\//i.test(u) ? u : 'https://' + u; };
+const host = u => String(u || '').replace(/^https?:\/\//i, '').replace(/^www\./, '').replace(/\/$/, '');
+const sum = a => a.reduce((x, y) => x + y, 0);
+const byName = (a, b) => String(a.name || '').localeCompare(String(b.name || ''));
+const store = {
+  get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch (e) { } }
+};
+
+/* ---------- data helpers ---------- */
+const D = () => S.data;
+const byId = (ent, id) => id ? D()[ent].find(r => r.id === id) : undefined;
+const company = id => byId('Companies', id);
+const contact = id => byId('Contacts', id);
+const opp = id => byId('Opportunities', id);
+const stagesOf = track => STAGES[track] || STAGES.Client;
+const stageDef = o => stagesOf(o.track).find(s => s.name === o.stage) || stagesOf(o.track)[0];
+const isOpen = o => !stageDef(o).closed;
+const sortActs = a => a.slice().sort((x, y) => String(y.date).localeCompare(String(x.date)) || String(y.createdAt).localeCompare(String(x.createdAt)));
+const actsWhere = (f, id) => sortActs(D().Activities.filter(a => a[f] === id));
+const lastTouch = (f, id) => { const a = actsWhere(f, id).find(a => a.type !== 'Stage change'); return a ? a.date : ''; };
+const staleDays = o => { const t = lastTouch('opportunityId', o.id) || String(o.createdAt || '').slice(0, 10); return t ? diffDays(today(), t) : 0; };
+const companyTracks = cid => [...new Set(D().Opportunities.filter(o => o.companyId === cid).map(o => o.track))];
+const trackOk = o => S.track === 'All' || o.track === S.track;
+const companyTrackOk = cid => S.track === 'All' || companyTracks(cid).includes(S.track);
+const actTrackOk = a => { if (S.track === 'All') return true; const o = opp(a.opportunityId); return o ? o.track === S.track : companyTrackOk(a.companyId); };
+const match = (...f) => !S.q || f.join(' ').toLowerCase().includes(S.q.toLowerCase());
+const contactsOf = cid => D().Contacts.filter(c => c.companyId === cid).sort(byName);
+const oppsOf = cid => D().Opportunities.filter(o => o.companyId === cid);
+const byNext = (a, b) => String(a.nextDate || '9999').localeCompare(String(b.nextDate || '9999'));
+const priRank = { High: 0, Medium: 1, Low: 2 };
+
+/* ---------- API ---------- */
+function tokenExp(t) {
+  try { const p = JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); return p.exp * 1000; } catch (e) { return 0; }
+}
+async function api(action, payload = {}) {
+  if (DEMO) return demoApi(action, payload);
+  if (!S.token || tokenExp(S.token) < Date.now() + 30000) { const e = new Error('Session expired'); e.auth = true; throw e; }
+  const res = await fetch(CONFIG.API_URL, {
+    method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(Object.assign({ action, token: S.token }, payload))
+  });
+  const j = await res.json();
+  if (!j.ok) { const e = new Error(j.error === 'AUTH' ? 'Not signed in' : (j.error || 'Request failed')); e.auth = j.error === 'AUTH'; throw e; }
+  return j;
+}
+
+async function load() {
+  const r = await api('bootstrap');
+  const d = r.data || {};
+  S.data = { Companies: d.Companies || [], Contacts: d.Contacts || [], Opportunities: d.Opportunities || [], Activities: d.Activities || [] };
+  S.user = r.user || S.user; S.sheetUrl = r.sheetUrl || '';
+  S.loading = false; S.screen = 'app';
+  render();
+}
+
+async function saveMany(items) {
+  const now = nowIso();
+  items.forEach(({ entity, record }) => {
+    record.updatedAt = now; if (!record.createdAt) record.createdAt = now;
+    const arr = D()[entity]; const i = arr.findIndex(r => r.id === record.id);
+    if (i > -1) arr[i] = Object.assign({}, arr[i], record); else arr.push(record);
+  });
+  render();
+  try { await api('upsertMany', { records: items }); }
+  catch (e) {
+    if (e.auth) { S.pending.push(...items); showSignIn('Your session expired. Sign in again and your change will be saved.'); return; }
+    toast('Save failed: ' + e.message, true);
+    try { await load(); } catch (_) { }
+  }
+}
+
+async function removeRec(entity, id) {
+  const d = D();
+  if (entity === 'Companies') {
+    d.Activities = d.Activities.filter(a => a.companyId !== id);
+    d.Opportunities = d.Opportunities.filter(o => o.companyId !== id);
+    d.Contacts = d.Contacts.filter(c => c.companyId !== id);
+  }
+  d[entity] = d[entity].filter(r => r.id !== id);
+  if (S.drawer && S.drawer.id === id) S.drawer = null;
+  render();
+  try { await api('delete', { entity, id }); toast('Deleted'); }
+  catch (e) { toast('Delete failed: ' + e.message, true); try { await load(); } catch (_) { } }
+}
+
+/* ---------- demo mode ---------- */
+const DEMO_KEY = 'tierwell-crm-demo';
+function demoData() {
+  try { const s = localStorage.getItem(DEMO_KEY); if (s) return JSON.parse(s); } catch (e) { }
+  const t = today(), d = n => addDays(t, n), at = n => new Date(Date.now() + n * 864e5).toISOString();
+  const C = [
+    { id: 'co_1', name: 'Northwind Analytics', website: 'northwind.example', industry: 'Data platform', size: '201–1,000', location: 'Boston, MA', tags: 'Series C, embedded' },
+    { id: 'co_2', name: 'Brightline Health Data', website: 'brightline.example', industry: 'Healthcare SaaS', size: '51–200', location: 'Austin, TX', tags: 'usage pricing' },
+    { id: 'co_3', name: 'Cobalt Systems', website: 'cobalt.example', industry: 'BI / analytics', size: '1,001–5,000', location: 'San Francisco, CA' },
+    { id: 'co_4', name: 'Meridian Commerce', website: 'meridian.example', industry: 'Retail tech', size: '201–1,000', location: 'New York, NY' },
+    { id: 'co_5', name: 'Atlas Cloud', website: 'atlascloud.example', industry: 'Cloud data warehouse', size: '5,000+', location: 'Seattle, WA' }
+  ].map(c => Object.assign({ createdAt: at(-40), updatedAt: at(-40) }, c));
+  const P = [
+    { id: 'ct_1', companyId: 'co_1', name: 'Dana Whitfield', title: 'VP Product', role: 'Champion', warmth: 'Strong', email: 'dana@northwind.example' },
+    { id: 'ct_2', companyId: 'co_1', name: 'Raj Patel', title: 'CFO', role: 'Decision maker', warmth: 'Warm' },
+    { id: 'ct_3', companyId: 'co_2', name: 'Elena Ortiz', title: 'Chief Product Officer', role: 'Champion', warmth: 'Warm' },
+    { id: 'ct_4', companyId: 'co_3', name: 'Marcus Lee', title: 'SVP Sales', role: 'Hiring manager', warmth: 'Warm' },
+    { id: 'ct_5', companyId: 'co_3', name: 'Priya Shah', title: 'Executive Recruiter', role: 'Recruiter', warmth: 'Cold' },
+    { id: 'ct_6', companyId: 'co_5', name: 'Tom Becker', title: 'GM, Partner Ecosystem', role: 'Referrer', warmth: 'Strong' }
+  ].map(c => Object.assign({ createdAt: at(-38), updatedAt: at(-38) }, c));
+  const O = [
+    { id: 'op_1', companyId: 'co_1', track: 'Client', title: 'Embedded analytics pricing & packaging', stage: 'Proposal', value: '60000', priority: 'High', fit: '5', source: 'Network', primaryContactId: 'ct_1', nextAction: 'Follow up on proposal; offer a scoping call', nextDate: d(-2), targetDate: d(30), stageChangedAt: at(-6) },
+    { id: 'op_2', companyId: 'co_2', track: 'Client', title: 'GTM strategy for data product launch', stage: 'Discovery', value: '45000', priority: 'Medium', fit: '4', source: 'Referral', primaryContactId: 'ct_3', nextAction: 'Second discovery call with CPO', nextDate: t, stageChangedAt: at(-12) },
+    { id: 'op_3', companyId: 'co_4', track: 'Client', title: 'Data monetization assessment', stage: 'Outreach', value: '30000', priority: 'Low', fit: '3', source: 'Outbound', nextAction: '', nextDate: '', stageChangedAt: at(-30) },
+    { id: 'op_4', companyId: 'co_3', track: 'Job', title: 'VP, Embedded & OEM Sales', stage: 'Interviewing', value: '450000', priority: 'High', fit: '4', source: 'Recruiter', primaryContactId: 'ct_4', nextAction: 'Panel interview prep: 30/60/90 plan', nextDate: d(3), stageChangedAt: at(-9) },
+    { id: 'op_5', companyId: 'co_5', track: 'Job', title: 'Head of Partner GTM', stage: 'Networking', value: '', priority: 'Medium', fit: '3', source: 'Network', primaryContactId: 'ct_6', nextAction: 'Coffee with Tom re: org plans', nextDate: d(6), stageChangedAt: at(-15) }
+  ].map(o => Object.assign({ createdAt: at(-35), updatedAt: at(-3), lostReason: '', notes: '' }, o));
+  const A = [
+    { id: 'ac_1', date: d(-6), type: 'Proposal', companyId: 'co_1', contactId: 'ct_1', opportunityId: 'op_1', summary: 'Sent proposal: 6-week pricing & packaging engagement.', outcome: 'Dana taking it to Raj for budget.' },
+    { id: 'ac_2', date: d(-12), type: 'Meeting', companyId: 'co_2', contactId: 'ct_3', opportunityId: 'op_2', summary: 'Intro call. Launching usage-based tier in Q2; no pricing owner.', outcome: 'Wants a second call with Finance.' },
+    { id: 'ac_3', date: d(-9), type: 'Interview', companyId: 'co_3', contactId: 'ct_4', opportunityId: 'op_4', summary: 'First round with Marcus. Strong overlap with OEM motion.', outcome: 'Advancing to panel.' },
+    { id: 'ac_4', date: d(-2), type: 'LinkedIn', companyId: 'co_5', contactId: 'ct_6', opportunityId: 'op_5', summary: 'Reconnected; Tom mentioned new partner GTM leader role.', outcome: '' },
+    { id: 'ac_5', date: d(-30), type: 'Email', companyId: 'co_4', contactId: '', opportunityId: 'op_3', summary: 'Cold outreach to product leadership.', outcome: 'No reply yet.' }
+  ].map(a => Object.assign({ createdAt: at(-1) }, a));
+  return { Companies: C, Contacts: P, Opportunities: O, Activities: A };
+}
+function demoPersist() { try { localStorage.setItem(DEMO_KEY, JSON.stringify(S.data)); } catch (e) { } }
+async function demoApi(action) {
+  if (action === 'bootstrap') return { ok: true, user: { email: 'demo@tierwell.ai', name: 'Demo' }, data: demoData() };
+  demoPersist(); return { ok: true };
+}
+
+/* ---------- auth ---------- */
+function showSignIn(msg) {
+  S.screen = 'signin'; S.token = null; store.set('tw_crm_token', null);
+  $('#modal').innerHTML = '';
+  $('#app').innerHTML = `<div class="signin"><div class="signin-card">
+    <div class="wordmark">TIERWELL</div><p>CRM · sign in with your Tierwell Google account</p>
+    <div id="gbtn"></div>${msg ? `<div class="signin-msg">${esc(msg)}</div>` : ''}
+    ${!CONFIG.CLIENT_ID ? '<div class="signin-msg">CLIENT_ID is not set in index.html.</div>' : ''}
+  </div></div>`;
+  initGsi();
+}
+function initGsi(tries = 0) {
+  if (!(window.google && google.accounts && google.accounts.id)) {
+    if (tries < 100) setTimeout(() => initGsi(tries + 1), 150);
+    return;
+  }
+  google.accounts.id.initialize({ client_id: CONFIG.CLIENT_ID, callback: onCredential, auto_select: true, cancel_on_tap_outside: false });
+  const b = $('#gbtn'); if (b) google.accounts.id.renderButton(b, { theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with' });
+  google.accounts.id.prompt();
+}
+async function onCredential(resp) {
+  S.token = resp.credential; store.set('tw_crm_token', S.token);
+  S.screen = 'app'; S.loading = !S.data.Companies.length; render();
+  try {
+    if (S.pending.length) { const p = S.pending.splice(0); await api('upsertMany', { records: p }); toast('Saved'); }
+    await load();
+  } catch (e) { showSignIn(e.auth ? 'This Google account doesn’t have access.' : e.message); }
+}
+function signOut() {
+  store.set('tw_crm_token', null);
+  if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect();
+  S.data = { Companies: [], Contacts: [], Opportunities: [], Activities: [] }; S.menu = null; S.drawer = null;
+  showSignIn('Signed out.');
+}
+
+/* ---------- render ---------- */
+function render() {
+  if (S.screen !== 'app') return;
+  const a = document.activeElement;
+  const searchFocus = a && a.dataset && a.dataset.input === 'q' ? a.selectionStart : null;
+  const prevDrawer = $('.drawer'); const scroll = prevDrawer ? prevDrawer.scrollTop : 0;
+  $('#app').innerHTML = header() + `<main>${S.loading ? '<div class="loading">Loading your pipeline…</div>' : view()}</main>` + drawerHtml();
+  if (searchFocus !== null) { const s = $('[data-input="q"]'); if (s) { s.focus(); s.setSelectionRange(searchFocus, searchFocus); } }
+  const dr = $('.drawer'); if (dr && prevDrawer) dr.scrollTop = scroll;
+}
+
+function header() {
+  const nav = [['today', 'Today'], ['pipeline', 'Pipeline'], ['companies', 'Companies'], ['contacts', 'Contacts'], ['activity', 'Activity']];
+  const u = S.user || {};
+  return `<header class="top">
+    <div class="brand"><span class="wordmark">TIERWELL</span><span class="brand-sub">CRM</span>${DEMO ? '<span class="demo-pill">Demo mode</span>' : ''}</div>
+    <nav class="nav">${nav.map(([k, l]) => `<button class="nav-btn ${S.view === k ? 'on' : ''}" data-act="nav" data-v="${k}">${l}</button>`).join('')}</nav>
+    <div class="top-right">
+      <button class="btn primary" data-act="new-menu">+ New</button>
+      <button class="avatar" data-act="user-menu" title="${esc(u.email || '')}">${esc(String(u.name || u.email || '?')[0].toUpperCase())}</button>
+      ${S.menu === 'new' ? `<div class="menu left">
+        <button data-act="new-opp" data-track="Client">Client opportunity</button>
+        <button data-act="new-opp" data-track="Job">Job opportunity</button>
+        <hr><button data-act="new-company">Company</button><button data-act="new-contact">Contact</button>
+        <hr><button data-act="log">Log an activity</button></div>` : ''}
+      ${S.menu === 'user' ? `<div class="menu">
+        <div class="mh">${esc(u.email || '')}</div>
+        ${S.sheetUrl ? `<a href="${esc(S.sheetUrl)}" target="_blank" rel="noopener">Open Google Sheet</a>` : ''}
+        <button data-act="export">Export CSV (opportunities)</button>
+        ${DEMO ? '<button data-act="demo-reset">Reset demo data</button>' : '<hr><button data-act="signout">Sign out</button>'}
+      </div>` : ''}
+    </div></header>`;
+}
+
+function toolbar(title, extra = '', opts = {}) {
+  const seg = opts.track === false ? '' : `<div class="seg">${[['All', 'All'], ['Client', 'Clients'], ['Job', 'Jobs']].map(([k, l]) =>
+    `<button class="${S.track === k ? 'on' : ''}" data-act="track" data-v="${k}">${l}</button>`).join('')}</div>`;
+  const search = opts.search === false ? '' : `<input class="search" type="search" placeholder="Search…" value="${esc(S.q)}" data-input="q" aria-label="Search">`;
+  return `<div class="toolbar"><h1>${title}</h1><div class="tools">${seg}${search}${extra}</div></div>`;
+}
+
+function view() {
+  return ({ today: viewToday, pipeline: viewPipeline, companies: viewCompanies, contacts: viewContacts, activity: viewActivity }[S.view] || viewToday)();
+}
+
+/* Today */
+function viewToday() {
+  const t = today(), d = D();
+  const open = d.Opportunities.filter(o => isOpen(o) && trackOk(o));
+  const overdue = open.filter(o => o.nextDate && o.nextDate < t).sort(byNext);
+  const dueToday = open.filter(o => o.nextDate === t);
+  const week = open.filter(o => o.nextDate > t && diffDays(o.nextDate, t) <= 7).sort(byNext);
+  const listed = new Set([...overdue, ...dueToday, ...week].map(o => o.id));
+  const attention = open.filter(o => !listed.has(o.id) && (!o.nextDate || staleDays(o) >= STALE_DAYS))
+    .sort((a, b) => (priRank[a.priority] ?? 1) - (priRank[b.priority] ?? 1));
+
+  const cOpen = d.Opportunities.filter(o => o.track === 'Client' && isOpen(o));
+  const pipe = sum(cOpen.map(o => +o.value || 0));
+  const weighted = sum(cOpen.map(o => (+o.value || 0) * (stageDef(o).p || 0)));
+  const jobs = d.Opportunities.filter(o => o.track === 'Job' && isOpen(o));
+  const jobsLive = jobs.filter(o => JOB_ACTIVE.includes(o.stage));
+  const touches = d.Activities.filter(a => a.type !== 'Stage change' && a.date && diffDays(t, a.date) >= 0 && diffDays(t, a.date) <= 6);
+  const won = d.Opportunities.filter(o => o.track === 'Client' && stageDef(o).closed === 'won');
+
+  const kpi = (l, v, s) => `<div class="kpi"><div class="kpi-l">${l}</div><div class="kpi-v">${v}</div><div class="kpi-s">${s || ''}</div></div>`;
+  const section = (title, rows, cls = '') => `<section class="panel"><div class="panel-h"><h2>${title}</h2><span class="count ${cls}">${rows.length}</span></div>
+    ${rows.length ? rows.map(oppRow).join('') : '<div class="empty">Nothing here.</div>'}</section>`;
+
+  const welcome = !d.Opportunities.length ? `<div class="welcome"><h2>Start your pipeline</h2>
+    <p>Add a prospective Tierwell client or a company you’d like to work at. Each one gets a stage, a next step and a due date, and this page shows what’s due.</p>
+    <button class="btn primary" data-act="new-opp" data-track="Client">+ Client opportunity</button>
+    <button class="btn" data-act="new-opp" data-track="Job">+ Job opportunity</button></div>` : '';
+
+  return toolbar('Today', '', { search: false }) + welcome +
+    `<div class="kpis">
+      ${kpi('Client pipeline', money(pipe) || '$0', weighted ? `${money(weighted)} weighted` : '')}
+      ${kpi('Open client opps', cOpen.length, won.length ? `${won.length} won to date` : '')}
+      ${kpi('Active job processes', jobsLive.length, `${jobs.length} open job targets`)}
+      ${kpi('Touches, last 7 days', touches.length, '')}
+    </div>
+    <div class="grid2"><div>
+      ${section('Overdue', overdue, overdue.length ? 'red' : '')}
+      ${section('Due today', dueToday)}
+    </div><div>
+      ${section('Next 7 days', week)}
+      ${section('Needs a next step', attention)}
+    </div></div>`;
+}
+
+function oppRow(o) {
+  const c = company(o.companyId);
+  const stale = isOpen(o) && staleDays(o) >= STALE_DAYS ? ` · <span class="due-over">${staleDays(o)}d since last touch</span>` : '';
+  return `<div class="row" data-act="open-opp" data-id="${esc(o.id)}">
+    <span class="tb tb-${esc(o.track)}">${o.track === 'Job' ? 'Job' : 'Client'}</span>
+    <div class="row-main"><div class="row-title">${esc(c ? c.name : '—')} <span class="muted">· ${esc(o.title)}</span></div>
+      <div class="row-sub">${o.nextAction ? esc(o.nextAction) : '<span class="muted">No next step set</span>'} <span class="muted">· ${esc(o.stage)}</span>${stale}</div></div>
+    <span class="due ${dueClass(o.nextDate)}">${o.nextDate ? esc(dueLabel(o.nextDate)) : ''}</span>
+    <div class="row-actions"><button class="btn sm" data-act="log" data-opp="${esc(o.id)}">Log</button>
+      ${o.nextDate ? `<button class="btn sm ghost" data-act="snooze" data-id="${esc(o.id)}" title="Push next step out a week">+1w</button>` : ''}</div>
+  </div>`;
+}
+
+/* Pipeline */
+function viewPipeline() {
+  const tracks = S.track === 'All' ? ['Client', 'Job'] : [S.track];
+  return toolbar('Pipeline') + tracks.map(board).join('');
+}
+function board(tr) {
+  const opps = D().Opportunities.filter(o => o.track === tr && match(company(o.companyId)?.name, o.title, o.nextAction, o.notes));
+  const cols = stagesOf(tr).map(st => {
+    const items = opps.filter(o => stageDef(o).name === st.name)
+      .sort((a, b) => (priRank[a.priority] ?? 1) - (priRank[b.priority] ?? 1) || byNext(a, b));
+    const total = sum(items.map(o => +o.value || 0));
+    return `<div class="col ${st.closed ? 'col-closed' : ''}" data-drop="${tr}" data-stage="${esc(st.name)}">
+      <div class="col-h"><span>${esc(st.name)}</span><span class="muted">${items.length}${tr === 'Client' && total ? ' · ' + money(total) : ''}</span></div>
+      <div class="col-body">${items.map(card).join('')}</div></div>`;
+  }).join('');
+  return `<section class="board-wrap"><div class="board-h"><span class="tb tb-${tr}">${tr === 'Job' ? 'Job' : 'Client'}</span><h2>${TRACK_NAME[tr]}</h2>
+    <button class="btn sm" data-act="new-opp" data-track="${tr}">+ Add</button></div><div class="board">${cols}</div></section>`;
+}
+function card(o) {
+  const c = company(o.companyId);
+  return `<div class="card" draggable="true" data-drag="${esc(o.id)}" data-act="open-opp" data-id="${esc(o.id)}">
+    <div class="card-co">${esc(c ? c.name : '—')}</div><div class="card-t">${esc(o.title)}</div>
+    <div class="card-f"><span class="pri pri-${esc(o.priority)}" title="${esc(o.priority)} priority"></span>${o.value ? `<span>${money(o.value)}</span>` : ''}<span class="sp"></span>
+    ${o.nextDate && isOpen(o) ? `<span class="due ${dueClass(o.nextDate)}">${esc(dueLabel(o.nextDate))}</span>` : ''}</div></div>`;
+}
+
+/* Companies */
+function viewCompanies() {
+  const rows = D().Companies.filter(c => companyTrackOk(c.id) && match(c.name, c.industry, c.location, c.tags, c.notes)).sort(byName);
+  const body = rows.map(c => {
+    const opps = oppsOf(c.id), open = opps.filter(isOpen);
+    const next = open.filter(o => o.nextDate).sort(byNext)[0];
+    const lt = lastTouch('companyId', c.id);
+    return `<tr data-act="open-company" data-id="${esc(c.id)}">
+      <td><div><b>${esc(c.name)}</b></div><div class="sub">${esc([c.industry, c.location].filter(Boolean).join(' · '))}</div></td>
+      <td>${companyTracks(c.id).map(t => `<span class="tb tb-${t}">${t}</span>`).join(' ')}</td>
+      <td>${open.length ? open.map(o => esc(o.stage)).join(', ') : '<span class="muted">—</span>'}</td>
+      <td class="hide-sm">${contactsOf(c.id).length}</td>
+      <td class="hide-sm">${lt ? esc(fmtDate(lt)) : '<span class="muted">—</span>'}</td>
+      <td>${next ? `<span class="due ${dueClass(next.nextDate)}">${esc(dueLabel(next.nextDate))}</span>` : '<span class="muted">—</span>'}</td></tr>`;
+  }).join('');
+  return toolbar('Companies', '<button class="btn" data-act="new-company">+ Company</button>') +
+    `<div class="tbl-wrap"><table><thead><tr><th>Company</th><th>Track</th><th>Open stages</th><th class="hide-sm">Contacts</th><th class="hide-sm">Last touch</th><th>Next step</th></tr></thead>
+    <tbody>${body || '<tr><td colspan="6" class="empty">No companies yet.</td></tr>'}</tbody></table></div>`;
+}
+
+/* Contacts */
+function viewContacts() {
+  const rows = D().Contacts.filter(p => companyTrackOk(p.companyId) && match(p.name, p.title, p.role, p.email, company(p.companyId)?.name, p.notes)).sort(byName);
+  const body = rows.map(p => {
+    const c = company(p.companyId); const lt = lastTouch('contactId', p.id);
+    return `<tr data-act="open-contact" data-id="${esc(p.id)}">
+      <td><b>${esc(p.name)}</b><div class="sub">${esc(p.title)}</div></td>
+      <td>${esc(c ? c.name : '—')}</td>
+      <td class="hide-sm">${p.role ? `<span class="chip">${esc(p.role)}</span>` : ''}</td>
+      <td class="hide-sm">${esc(p.warmth)}</td>
+      <td>${lt ? esc(fmtDate(lt)) : '<span class="muted">—</span>'}</td>
+      <td class="links hide-sm">${p.email ? `<a href="mailto:${esc(p.email)}">Email</a>` : ''}${p.linkedin ? `<a href="${esc(href(p.linkedin))}" target="_blank" rel="noopener">LinkedIn</a>` : ''}</td></tr>`;
+  }).join('');
+  return toolbar('Contacts', '<button class="btn" data-act="new-contact">+ Contact</button>') +
+    `<div class="tbl-wrap"><table><thead><tr><th>Name</th><th>Company</th><th class="hide-sm">Role</th><th class="hide-sm">Relationship</th><th>Last touch</th><th class="hide-sm"></th></tr></thead>
+    <tbody>${body || '<tr><td colspan="6" class="empty">No contacts yet.</td></tr>'}</tbody></table></div>`;
+}
+
+/* Activity */
+function viewActivity() {
+  const acts = sortActs(D().Activities.filter(a => actTrackOk(a) &&
+    match(a.summary, a.outcome, a.type, company(a.companyId)?.name, contact(a.contactId)?.name))).slice(0, 300);
+  let html = '', day = null, open = false;
+  acts.forEach(a => {
+    if (a.date !== day) { if (open) html += '</div>'; day = a.date; html += `<div class="day-h">${esc(fmtDate(a.date) || 'No date')}</div><div class="panel feed">`; open = true; }
+    const c = company(a.companyId), p = contact(a.contactId), o = opp(a.opportunityId);
+    html += `<div class="row" data-act="edit-activity" data-id="${esc(a.id)}">
+      <span class="type ${a.type === 'Stage change' ? 'type-Stage' : ''}">${esc(a.type)}</span>
+      <div class="row-main"><div class="row-title">${esc(c ? c.name : '—')}${p ? ` <span class="muted">· ${esc(p.name)}</span>` : ''}${o ? ` <span class="muted">· ${esc(o.title)}</span>` : ''}</div>
+      <div class="row-sub" style="white-space:normal">${esc(a.summary)}${a.outcome ? ` <span class="muted">→ ${esc(a.outcome)}</span>` : ''}</div></div>
+      ${o ? `<span class="tb tb-${esc(o.track)}">${esc(o.track)}</span>` : ''}</div>`;
+  });
+  if (open) html += '</div>';
+  return toolbar('Activity', '<button class="btn" data-act="log">+ Log activity</button>') + (html || '<div class="panel"><div class="empty">No activity logged yet.</div></div>');
+}
+
+/* ---------- drawers ---------- */
+function drawerHtml() {
+  if (!S.drawer) return '';
+  const { type, id } = S.drawer;
+  const body = type === 'company' ? drCompany(id) : type === 'opp' ? drOpp(id) : type === 'contact' ? drContact(id) : '';
+  if (!body) { S.drawer = null; return ''; }
+  const o = type === 'opp' ? opp(id) : null;
+  return `<div class="scrim" data-act="close-drawer"></div><aside class="drawer ${o && o.track === 'Job' ? 'job' : ''}">${body}</aside>`;
+}
+
+function timeline(acts, hide = {}) {
+  if (!acts.length) return '<div class="empty" style="padding:6px 0">No activity yet.</div>';
+  return acts.map(a => {
+    const p = contact(a.contactId), o = opp(a.opportunityId), c = company(a.companyId);
+    const meta = [!hide.company && c ? c.name : '', !hide.contact && p ? p.name : '', !hide.opp && o ? o.title : ''].filter(Boolean);
+    return `<div class="tl" data-act="edit-activity" data-id="${esc(a.id)}"><div class="tl-d">${esc(fmtDate(a.date))}</div>
+      <div class="tl-b"><div><b>${esc(a.type)}</b>${meta.length ? ` <span class="muted">· ${esc(meta.join(' · '))}</span>` : ''}</div>
+      <div class="tl-s">${esc(a.summary)}</div>${a.outcome ? `<div class="tl-o">→ ${esc(a.outcome)}</div>` : ''}</div></div>`;
+  }).join('');
+}
+
+function drCompany(id) {
+  const c = company(id); if (!c) return '';
+  const opps = oppsOf(id).sort((a, b) => (isOpen(b) - isOpen(a)) || byNext(a, b));
+  const people = contactsOf(id);
+  const links = [c.website ? `<a href="${esc(href(c.website))}" target="_blank" rel="noopener">${esc(host(c.website))}</a>` : '',
+    c.linkedin ? `<a href="${esc(href(c.linkedin))}" target="_blank" rel="noopener">LinkedIn</a>` : ''].filter(Boolean).join(' · ');
+  return `<div class="dr-h"><div><div class="eyebrow">Company</div><h2>${esc(c.name)}</h2>
+      <div class="muted">${esc([c.industry, c.size && c.size + ' employees', c.location].filter(Boolean).join(' · '))}</div>
+      ${links ? `<div style="margin-top:4px">${links}</div>` : ''}
+      ${c.tags ? `<div style="margin-top:8px;display:flex;gap:4px;flex-wrap:wrap">${c.tags.split(',').map(t => t.trim()).filter(Boolean).map(t => `<span class="chip">${esc(t)}</span>`).join('')}</div>` : ''}</div>
+    <button class="x" data-act="close-drawer" aria-label="Close">×</button></div>
+    <div class="dr-actions"><button class="btn primary" data-act="log" data-company="${esc(id)}">Log activity</button>
+      <button class="btn" data-act="edit-company" data-id="${esc(id)}">Edit</button></div>
+    <h3>Opportunities <button class="btn sm" data-act="new-opp" data-company="${esc(id)}">+ Add</button></h3>
+    ${opps.length ? `<div class="mini">${opps.map(o => `<div class="row" data-act="open-opp" data-id="${esc(o.id)}"><span class="tb tb-${esc(o.track)}">${esc(o.track)}</span>
+      <div class="row-main"><div class="row-title">${esc(o.title)}</div><div class="row-sub">${esc(o.stage)}${o.value ? ' · ' + money(o.value) : ''}${o.nextAction && isOpen(o) ? ' · ' + esc(o.nextAction) : ''}</div></div>
+      ${isOpen(o) && o.nextDate ? `<span class="due ${dueClass(o.nextDate)}">${esc(dueLabel(o.nextDate))}</span>` : ''}</div>`).join('')}</div>` : '<div class="empty" style="padding:6px 0">None yet.</div>'}
+    <h3>Contacts <button class="btn sm" data-act="new-contact" data-company="${esc(id)}">+ Add</button></h3>
+    ${people.length ? `<div class="mini">${people.map(p => `<div class="row" data-act="open-contact" data-id="${esc(p.id)}">
+      <div class="row-main"><div class="row-title">${esc(p.name)}</div><div class="row-sub">${esc([p.title, p.role].filter(Boolean).join(' · '))}</div></div>
+      ${p.warmth ? `<span class="chip">${esc(p.warmth)}</span>` : ''}</div>`).join('')}</div>` : '<div class="empty" style="padding:6px 0">None yet.</div>'}
+    ${c.notes ? `<h3>Notes</h3><div class="notes">${esc(c.notes)}</div>` : ''}
+    <h3>Activity</h3>${timeline(actsWhere('companyId', id), { company: true })}`;
+}
+
+function drOpp(id) {
+  const o = opp(id); if (!o) return '';
+  const c = company(o.companyId), pc = contact(o.primaryContactId), job = o.track === 'Job';
+  const stages = stagesOf(o.track), cur = stages.findIndex(s => s.name === stageDef(o).name), lost = stageDef(o).closed === 'lost';
+  const lt = lastTouch('opportunityId', id);
+  const days = o.stageChangedAt ? diffDays(today(), String(o.stageChangedAt).slice(0, 10)) : null;
+  const fact = (l, v) => `<div><div class="fact-l">${l}</div><div class="fact-v">${v || '<span class="muted">—</span>'}</div></div>`;
+  return `<div class="dr-h"><div><div class="eyebrow">${job ? 'Next role' : 'Tierwell client'}</div><h2>${esc(o.title)}</h2>
+      ${c ? `<a href="#" data-act="open-company" data-id="${esc(c.id)}">${esc(c.name)}</a>` : ''}</div>
+    <button class="x" data-act="close-drawer" aria-label="Close">×</button></div>
+    <div class="steps">${stages.map((s, i) => `<button class="step ${i === cur ? 'on' : ''} ${i === cur && lost ? 'lost' : ''} ${!lost && i < cur && !s.closed ? 'done' : ''}" data-act="set-stage" data-id="${esc(id)}" data-v="${esc(s.name)}">${esc(s.name)}</button>`).join('')}</div>
+    ${isOpen(o) ? `<div class="next"><div><div class="eyebrow">Next step</div><div>${o.nextAction ? esc(o.nextAction) : '<span class="muted">None set</span>'}</div>
+      ${o.nextDate ? `<div class="due ${dueClass(o.nextDate)}">${esc(dueLabel(o.nextDate))}${dueLabel(o.nextDate) !== fmtDate(o.nextDate) ? ' · ' + esc(fmtDate(o.nextDate)) : ''}</div>` : ''}</div>
+      <button class="btn primary" data-act="log" data-opp="${esc(id)}">Log & set next</button></div>` : ''}
+    <div class="dr-actions"><button class="btn" data-act="edit-opp" data-id="${esc(id)}">Edit</button>
+      ${o.nextDate && isOpen(o) ? `<button class="btn ghost" data-act="snooze" data-id="${esc(id)}">Push +1 week</button>` : ''}</div>
+    <div class="facts">
+      ${fact(job ? 'Target comp' : 'Est. value', money(o.value) + (!job && o.value && isOpen(o) ? ` <span class="muted">(${Math.round((stageDef(o).p || 0) * 100)}%)</span>` : ''))}
+      ${fact('Priority', o.priority ? `<span class="pri pri-${esc(o.priority)}"></span> ${esc(o.priority)}` : '')}
+      ${fact('Fit', o.fit ? esc(o.fit) + ' / 5' : '')}
+      ${fact('Source', esc(o.source))}
+      ${fact('Primary contact', pc ? `<a href="#" data-act="open-contact" data-id="${esc(pc.id)}">${esc(pc.name)}</a>` : '')}
+      ${fact(job ? 'Target start' : 'Target close', esc(fmtDate(o.targetDate)))}
+      ${fact('In stage', days !== null ? days + (days === 1 ? ' day' : ' days') : '')}
+      ${fact('Last touch', lt ? esc(fmtDate(lt)) : '')}
+      ${o.lostReason ? fact(job ? 'Why it ended' : 'Why lost', esc(o.lostReason)) : ''}
+    </div>
+    ${o.notes ? `<h3>Notes</h3><div class="notes">${esc(o.notes)}</div>` : ''}
+    <h3>Activity <button class="btn sm" data-act="log" data-opp="${esc(id)}">+ Log</button></h3>${timeline(actsWhere('opportunityId', id), { company: true, opp: true })}`;
+}
+
+function drContact(id) {
+  const p = contact(id); if (!p) return '';
+  const c = company(p.companyId);
+  const opps = oppsOf(p.companyId).filter(isOpen);
+  const fact = (l, v) => `<div><div class="fact-l">${l}</div><div class="fact-v">${v || '<span class="muted">—</span>'}</div></div>`;
+  return `<div class="dr-h"><div><div class="eyebrow">Contact</div><h2>${esc(p.name)}</h2>
+      <div class="muted">${esc(p.title)}${p.title && c ? ' · ' : ''}${c ? `<a href="#" data-act="open-company" data-id="${esc(c.id)}">${esc(c.name)}</a>` : ''}</div></div>
+    <button class="x" data-act="close-drawer" aria-label="Close">×</button></div>
+    <div class="dr-actions"><button class="btn primary" data-act="log" data-contact="${esc(id)}" data-company="${esc(p.companyId)}">Log activity</button>
+      <button class="btn" data-act="edit-contact" data-id="${esc(id)}">Edit</button></div>
+    <div class="facts">
+      ${fact('Role', esc(p.role))}${fact('Relationship', esc(p.warmth))}
+      ${fact('Email', p.email ? `<a href="mailto:${esc(p.email)}">${esc(p.email)}</a>` : '')}
+      ${fact('Phone', p.phone ? `<a href="tel:${esc(p.phone.replace(/[^\d+]/g, ''))}">${esc(p.phone)}</a>` : '')}
+      ${fact('LinkedIn', p.linkedin ? `<a href="${esc(href(p.linkedin))}" target="_blank" rel="noopener">Profile</a>` : '')}
+      ${fact('Last touch', esc(fmtDate(lastTouch('contactId', id))))}
+    </div>
+    ${p.notes ? `<h3>Notes</h3><div class="notes">${esc(p.notes)}</div>` : ''}
+    ${opps.length ? `<h3>Open at ${esc(c ? c.name : 'company')}</h3><div class="mini">${opps.map(o => `<div class="row" data-act="open-opp" data-id="${esc(o.id)}"><span class="tb tb-${esc(o.track)}">${esc(o.track)}</span><div class="row-main"><div class="row-title">${esc(o.title)}</div><div class="row-sub">${esc(o.stage)}</div></div></div>`).join('')}</div>` : ''}
+    <h3>Activity</h3>${timeline(actsWhere('contactId', id), { company: true, contact: true })}`;
+}
+
+/* ---------- forms ---------- */
+function openForm(cfg) { S.form = Object.assign({}, cfg, { values: Object.assign({}, cfg.values) }); S.menu = null; render(); renderModal(true); }
+function closeForm() { S.form = null; renderModal(); }
+function renderModal(focusFirst, focusName) {
+  const root = $('#modal'), f = S.form;
+  if (!f) { root.innerHTML = ''; return; }
+  const v = f.values;
+  const fields = f.fields(v);
+  root.innerHTML = `<div class="scrim" data-act="close-form"></div><form class="modal" id="crm-form" novalidate autocomplete="off">
+    <div class="modal-h"><h2>${esc(f.title)}</h2><button type="button" class="x" data-act="close-form" aria-label="Close">×</button></div>
+    <div class="fgrid">${fields.map(fd => fieldHtml(fd, v)).join('')}</div>
+    <div class="modal-f">${f.onDelete ? '<button type="button" class="btn ghost danger" data-act="form-delete">Delete</button>' : ''}<span class="sp"></span>
+      <button type="button" class="btn ghost" data-act="close-form">Cancel</button><button type="submit" class="btn primary">${esc(f.submitLabel || 'Save')}</button></div></form>`;
+  if (focusName) { const el = root.querySelector(`[name="${focusName}"]`); if (el) el.focus(); }
+  else if (focusFirst) { const el = root.querySelector('input:not([type=date]),textarea'); if (el && !v.__noFocus) el.focus(); }
+}
+function opts(list) { return list.map(o => Array.isArray(o) ? o : [o, o]); }
+function fieldHtml(fd, v) {
+  if (fd.type === 'section') return `<div class="fsec">${esc(fd.label)}</div>`;
+  const val = v[fd.k] ?? '';
+  const common = `name="${fd.k}" ${fd.rerender ? 'data-rerender="1"' : ''}`;
+  let input;
+  if (fd.type === 'textarea') input = `<textarea ${common} rows="${fd.rows || 3}" placeholder="${esc(fd.ph || '')}">${esc(val)}</textarea>`;
+  else if (fd.type === 'select' || fd.type === 'company') {
+    const list = fd.type === 'company'
+      ? [['', 'Select a company…'], ...D().Companies.slice().sort(byName).map(c => [c.id, c.name]), ['__new', '+ New company…']]
+      : opts(fd.options);
+    input = `<select ${fd.type === 'company' ? `name="${fd.k}" data-rerender="1"` : common}>${list.map(([ov, ol]) =>
+      `<option value="${esc(ov)}" ${String(ov) === String(val) ? 'selected' : ''}>${esc(ol)}</option>`).join('')}</select>`;
+    if (fd.type === 'company' && val === '__new') input += `<input class="mt" name="__newCompany" placeholder="New company name" value="${esc(v.__newCompany || '')}">`;
+  } else {
+    input = `<input type="${fd.type || 'text'}" ${common} value="${esc(val)}" placeholder="${esc(fd.ph || '')}" ${fd.type === 'number' ? 'min="0" step="any" inputmode="numeric"' : ''}>`;
+  }
+  return `<label class="fld ${fd.half ? '' : 'full'}" data-f="${fd.k}"><span>${esc(fd.label)}${fd.req ? ' *' : ''}</span>${input}</label>`;
+}
+function readForm() {
+  const form = $('#crm-form'); const o = {};
+  if (form) new FormData(form).forEach((val, k) => { o[k] = typeof val === 'string' ? val.trim() : val; });
+  return o;
+}
+async function submitForm() {
+  const f = S.form; if (!f) return;
+  Object.assign(f.values, readForm());
+  const v = f.values; let bad = null;
+  f.fields(v).forEach(fd => {
+    if (!fd.k) return;
+    const missing = (fd.req && !v[fd.k]) || (fd.type === 'company' && v[fd.k] === '__new' && !v.__newCompany);
+    const el = document.querySelector(`.fld[data-f="${fd.k}"]`);
+    if (el) el.classList.toggle('err', !!missing);
+    if (missing && !bad) bad = fd.k;
+  });
+  if (bad) { const el = document.querySelector(`[name="${bad === 'companyId' && v.companyId === '__new' ? '__newCompany' : bad}"]`); if (el) el.focus(); return; }
+  const submit = f.onSubmit; closeForm();
+  await submit(v);
+}
+function resolveCompany(v, items) {
+  if (v.companyId !== '__new') return v.companyId;
+  const existing = D().Companies.find(c => c.name.toLowerCase() === v.__newCompany.toLowerCase());
+  if (existing) return existing.id;
+  const rec = { id: uid('co'), name: v.__newCompany };
+  items.unshift({ entity: 'Companies', record: rec });
+  return rec.id;
+}
+const pick = (v, keys) => keys.reduce((o, k) => (k in v ? (o[k] = v[k], o) : o), {});
+const contactOpts = cid => [['', '—'], ...contactsOf(cid).map(p => [p.id, p.name + (p.title ? ' · ' + p.title : '')])];
+function stageActivity(o, to) {
+  return { entity: 'Activities', record: { id: uid('ac'), date: today(), type: 'Stage change', companyId: o.companyId, contactId: '', opportunityId: o.id, summary: `${o.stage} → ${to}`, outcome: '' } };
+}
+
+function formCompany(c) {
+  openForm({
+    title: c ? 'Edit company' : 'New company', values: c || {},
+    fields: () => [
+      { k: 'name', label: 'Company name', req: true },
+      { k: 'website', label: 'Website', half: true, ph: 'example.com' }, { k: 'linkedin', label: 'LinkedIn page', half: true },
+      { k: 'industry', label: 'Industry', half: true }, { k: 'size', label: 'Employees', type: 'select', options: SIZES, half: true },
+      { k: 'location', label: 'HQ / location', half: true }, { k: 'tags', label: 'Tags', half: true, ph: 'Comma separated' },
+      { k: 'notes', label: 'Notes', type: 'textarea' }],
+    onSubmit: async v => {
+      const rec = Object.assign({}, c || { id: uid('co') }, pick(v, FIELDS.Companies));
+      await saveMany([{ entity: 'Companies', record: rec }]);
+      S.drawer = { type: 'company', id: rec.id }; render();
+    },
+    onDelete: c ? () => {
+      const n = oppsOf(c.id).length + contactsOf(c.id).length;
+      if (confirm(`Delete ${c.name}${n ? ' and its opportunities, contacts and activity' : ''}?`)) removeRec('Companies', c.id);
+    } : null
+  });
+}
+
+function formContact(p, preset = {}) {
+  openForm({
+    title: p ? 'Edit contact' : 'New contact', values: p || { companyId: preset.companyId || '' },
+    fields: () => [
+      { k: 'name', label: 'Name', req: true, half: true }, { k: 'title', label: 'Title', half: true },
+      { k: 'companyId', label: 'Company', type: 'company', req: true },
+      { k: 'role', label: 'Role in the deal', type: 'select', options: CONTACT_ROLES, half: true },
+      { k: 'warmth', label: 'Relationship', type: 'select', options: WARMTH, half: true },
+      { k: 'email', label: 'Email', type: 'email', half: true }, { k: 'phone', label: 'Phone', type: 'tel', half: true },
+      { k: 'linkedin', label: 'LinkedIn URL' },
+      { k: 'notes', label: 'Notes', type: 'textarea', ph: 'How you know them, what they care about…' }],
+    onSubmit: async v => {
+      const items = []; const cid = resolveCompany(v, items);
+      const rec = Object.assign({}, p || { id: uid('ct') }, pick(v, FIELDS.Contacts), { companyId: cid });
+      items.push({ entity: 'Contacts', record: rec });
+      await saveMany(items);
+      if (!p && !S.drawer) { S.drawer = { type: 'contact', id: rec.id }; render(); }
+    },
+    onDelete: p ? () => { if (confirm(`Delete ${p.name}?`)) removeRec('Contacts', p.id); } : null
+  });
+}
+
+function formOpp(o, preset = {}) {
+  const v0 = o ? Object.assign({}, o) : {
+    track: preset.track || (S.track !== 'All' ? S.track : 'Client'), companyId: preset.companyId || '',
+    priority: 'Medium', fit: '', source: '', stage: ''
+  };
+  openForm({
+    title: o ? 'Edit opportunity' : (v0.track === 'Job' ? 'New job opportunity' : 'New client opportunity'), values: v0,
+    fields: v => {
+      const job = v.track === 'Job', st = stagesOf(v.track);
+      if (!st.find(s => s.name === v.stage)) v.stage = st[0].name;
+      const lost = st.find(s => s.name === v.stage).closed === 'lost';
+      return [
+        { k: 'track', label: 'Track', type: 'select', options: [['Client', 'Tierwell client'], ['Job', 'Next role']], half: true, rerender: true },
+        { k: 'stage', label: 'Stage', type: 'select', options: st.map(s => s.name), half: true, rerender: true },
+        { k: 'companyId', label: 'Company', type: 'company', req: true },
+        { k: 'title', label: job ? 'Role' : 'Engagement', req: true, ph: job ? 'e.g. VP, Embedded Analytics' : 'e.g. Pricing & packaging strategy' },
+        { k: 'value', label: job ? 'Target total comp ($)' : 'Est. engagement value ($)', type: 'number', half: true },
+        { k: 'priority', label: 'Priority', type: 'select', options: PRIORITIES, half: true },
+        { k: 'fit', label: 'Fit', type: 'select', options: FIT, half: true },
+        { k: 'source', label: 'Source', type: 'select', options: SOURCES, half: true },
+        { k: 'primaryContactId', label: 'Primary contact', type: 'select', options: contactOpts(v.companyId), half: true },
+        { k: 'targetDate', label: job ? 'Target start' : 'Target close', type: 'date', half: true },
+        { type: 'section', label: 'Next step' },
+        { k: 'nextAction', label: 'What', half: true, ph: job ? 'e.g. Send thank-you note' : 'e.g. Send case study' },
+        { k: 'nextDate', label: 'Due', type: 'date', half: true },
+        ...(lost ? [{ k: 'lostReason', label: job ? 'Why it ended' : 'Why lost' }] : []),
+        { k: 'notes', label: 'Notes', type: 'textarea' }];
+    },
+    onSubmit: async v => {
+      const items = []; const cid = resolveCompany(v, items);
+      const rec = Object.assign({}, o || { id: uid('op'), stageChangedAt: nowIso() }, pick(v, FIELDS.Opportunities), { companyId: cid });
+      if (o && o.stage !== rec.stage) { rec.stageChangedAt = nowIso(); items.push(stageActivity(o, rec.stage)); }
+      items.push({ entity: 'Opportunities', record: rec });
+      await saveMany(items);
+      S.drawer = { type: 'opp', id: rec.id }; render();
+    },
+    onDelete: o ? () => { if (confirm(`Delete “${o.title}”? Its activity stays on the company.`)) removeRec('Opportunities', o.id); } : null
+  });
+}
+
+function formActivity(a, preset = {}) {
+  const v0 = a ? Object.assign({}, a) : {
+    date: today(), type: 'Email', companyId: preset.companyId || '', contactId: preset.contactId || '', opportunityId: preset.opportunityId || ''
+  };
+  if (!a && v0.opportunityId) { const o = opp(v0.opportunityId); if (o) { v0.companyId = o.companyId; v0.contactId = v0.contactId || o.primaryContactId || ''; } }
+  if (!a && !v0.opportunityId && v0.companyId) { const open = oppsOf(v0.companyId).filter(isOpen); if (open.length === 1) v0.opportunityId = open[0].id; }
+  v0._opp = null;
+  openForm({
+    title: a ? 'Edit activity' : 'Log activity', values: v0, submitLabel: a ? 'Save' : 'Log it',
+    fields: v => {
+      const opps = oppsOf(v.companyId).filter(o => isOpen(o) || o.id === v.opportunityId);
+      if (v.opportunityId && !opps.find(o => o.id === v.opportunityId)) v.opportunityId = '';
+      if (v.contactId && !contactsOf(v.companyId).find(p => p.id === v.contactId)) v.contactId = '';
+      const o = opp(v.opportunityId);
+      if (v._opp !== v.opportunityId) { v._opp = v.opportunityId; v.nextAction = o ? o.nextAction || '' : ''; v.nextDate = o ? o.nextDate || '' : ''; v.moveStage = ''; }
+      const showNext = o && !a;
+      return [
+        { k: 'type', label: 'Type', type: 'select', options: a && a.type === 'Stage change' ? ['Stage change', ...ACTIVITY_TYPES] : ACTIVITY_TYPES, half: true },
+        { k: 'date', label: 'Date', type: 'date', half: true, req: true },
+        { k: 'companyId', label: 'Company', type: 'company', req: true },
+        { k: 'contactId', label: 'Contact', type: 'select', options: contactOpts(v.companyId), half: true },
+        { k: 'opportunityId', label: 'Opportunity', type: 'select', options: [['', '— None —'], ...opps.map(x => [x.id, `${x.title} (${x.track})`])], half: true, rerender: true },
+        { k: 'summary', label: 'What happened', type: 'textarea', req: true, ph: 'Short note on the conversation' },
+        { k: 'outcome', label: 'Outcome / takeaway' },
+        ...(showNext ? [
+          { type: 'section', label: `Update “${o.title}”` },
+          { k: 'moveStage', label: 'Stage', type: 'select', options: [['', `Keep at ${o.stage}`], ...stagesOf(o.track).filter(s => s.name !== o.stage).map(s => [s.name, 'Move to ' + s.name])] },
+          { k: 'nextAction', label: 'Next step', half: true, ph: 'Leave blank to clear' },
+          { k: 'nextDate', label: 'Due', type: 'date', half: true }] : [])];
+    },
+    onSubmit: async v => {
+      const items = []; const cid = resolveCompany(v, items);
+      const rec = Object.assign({}, a || { id: uid('ac') }, pick(v, FIELDS.Activities), { companyId: cid });
+      items.push({ entity: 'Activities', record: rec });
+      const o = !a && opp(v.opportunityId);
+      if (o) {
+        const upd = Object.assign({}, o, { nextAction: v.nextAction || '', nextDate: v.nextDate || '' });
+        if (v.moveStage) { upd.stage = v.moveStage; upd.stageChangedAt = nowIso(); items.push(stageActivity(o, v.moveStage)); }
+        items.push({ entity: 'Opportunities', record: upd });
+      }
+      await saveMany(items);
+      toast(a ? 'Saved' : 'Logged');
+    },
+    onDelete: a ? () => { if (confirm('Delete this activity?')) removeRec('Activities', a.id); } : null
+  });
+}
+
+/* ---------- actions ---------- */
+function moveStage(o, stage) {
+  if (!o || o.stage === stage) return;
+  const items = [stageActivity(o, stage)];
+  const upd = Object.assign({}, o, { stage, stageChangedAt: nowIso() });
+  const def = stagesOf(o.track).find(s => s.name === stage);
+  if (def && def.closed) { upd.nextAction = ''; upd.nextDate = ''; }
+  items.push({ entity: 'Opportunities', record: upd });
+  saveMany(items);
+  toast(`Moved to ${stage}`);
+  if (def && def.closed === 'lost' && !o.lostReason) setTimeout(() => formOpp(opp(o.id)), 50);
+}
+
+function exportCsv() {
+  const cols = ['company', 'track', 'title', 'stage', 'value', 'priority', 'fit', 'source', 'primaryContact', 'nextAction', 'nextDate', 'targetDate', 'lastTouch', 'notes'];
+  const rows = D().Opportunities.map(o => ({
+    company: company(o.companyId)?.name || '', track: o.track, title: o.title, stage: o.stage, value: o.value, priority: o.priority, fit: o.fit,
+    source: o.source, primaryContact: contact(o.primaryContactId)?.name || '', nextAction: o.nextAction, nextDate: o.nextDate,
+    targetDate: o.targetDate, lastTouch: lastTouch('opportunityId', o.id), notes: o.notes
+  }));
+  const q = s => `"${String(s ?? '').replace(/"/g, '""')}"`;
+  const csv = [cols.join(','), ...rows.map(r => cols.map(c => q(r[c])).join(','))].join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+  a.download = `tierwell-pipeline-${today()}.csv`; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+const H = {
+  nav: d => { S.view = d.v; S.q = ''; S.menu = null; render(); window.scrollTo(0, 0); },
+  track: d => { S.track = d.v; render(); },
+  'new-menu': () => { S.menu = S.menu === 'new' ? null : 'new'; render(); },
+  'user-menu': () => { S.menu = S.menu === 'user' ? null : 'user'; render(); },
+  'open-company': (d, el, e) => { e.preventDefault(); S.drawer = { type: 'company', id: d.id }; render(); },
+  'open-opp': (d, el, e) => { e.preventDefault(); S.drawer = { type: 'opp', id: d.id }; render(); },
+  'open-contact': (d, el, e) => { e.preventDefault(); S.drawer = { type: 'contact', id: d.id }; render(); },
+  'close-drawer': () => { S.drawer = null; render(); },
+  'new-company': () => formCompany(),
+  'new-contact': d => formContact(null, { companyId: d.company }),
+  'new-opp': d => formOpp(null, { track: d.track, companyId: d.company }),
+  log: d => formActivity(null, { opportunityId: d.opp, companyId: d.company, contactId: d.contact }),
+  'edit-company': d => formCompany(company(d.id)),
+  'edit-contact': d => formContact(contact(d.id)),
+  'edit-opp': d => formOpp(opp(d.id)),
+  'edit-activity': d => formActivity(byId('Activities', d.id)),
+  'set-stage': d => moveStage(opp(d.id), d.v),
+  snooze: d => {
+    const o = opp(d.id); if (!o) return;
+    const base = o.nextDate && o.nextDate > today() ? o.nextDate : today();
+    saveMany([{ entity: 'Opportunities', record: Object.assign({}, o, { nextDate: addDays(base, 7) }) }]);
+    toast('Pushed to ' + fmtDate(addDays(base, 7)));
+  },
+  'close-form': () => closeForm(),
+  'form-delete': () => { const f = S.form; if (f && f.onDelete) { closeForm(); f.onDelete(); } },
+  export: () => { S.menu = null; render(); exportCsv(); },
+  'demo-reset': () => { try { localStorage.removeItem(DEMO_KEY); } catch (e) { } location.reload(); },
+  signout: () => signOut()
+};
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (S.menu && !e.target.closest('.menu') && !(el && /menu$/.test(el.dataset.act))) {
+    S.menu = null; render(); if (!el) return;
+  }
+  if (!el) return;
+  const fn = H[el.dataset.act]; if (fn) fn(el.dataset, el, e);
+});
+document.addEventListener('submit', e => { if (e.target.id === 'crm-form') { e.preventDefault(); submitForm(); } });
+document.addEventListener('change', e => {
+  if (e.target.closest('#crm-form') && e.target.dataset.rerender) {
+    Object.assign(S.form.values, readForm());
+    renderModal(false, e.target.value === '__new' ? '__newCompany' : e.target.name);
+  }
+});
+document.addEventListener('input', e => {
+  if (e.target.dataset.input === 'q') { S.q = e.target.value; render(); }
+});
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (S.form) closeForm(); else if (S.menu) { S.menu = null; render(); } else if (S.drawer) { S.drawer = null; render(); }
+});
+
+/* drag & drop on the board */
+document.addEventListener('dragstart', e => {
+  const c = e.target.closest && e.target.closest('[data-drag]'); if (!c) return;
+  S.drag = c.dataset.drag; c.classList.add('dragging');
+  e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', S.drag);
+});
+document.addEventListener('dragend', e => { const c = e.target.closest && e.target.closest('[data-drag]'); if (c) c.classList.remove('dragging'); document.querySelectorAll('.col.over').forEach(x => x.classList.remove('over')); });
+document.addEventListener('dragover', e => {
+  const col = e.target.closest && e.target.closest('[data-drop]'); if (!col || !S.drag) return;
+  const o = opp(S.drag); if (!o || o.track !== col.dataset.drop) return;
+  e.preventDefault(); document.querySelectorAll('.col.over').forEach(x => x !== col && x.classList.remove('over')); col.classList.add('over');
+});
+document.addEventListener('drop', e => {
+  const col = e.target.closest && e.target.closest('[data-drop]'); if (!col || !S.drag) return;
+  e.preventDefault(); const o = opp(S.drag); S.drag = null;
+  if (o && o.track === col.dataset.drop) moveStage(o, col.dataset.stage);
+});
+
+/* toast */
+function toast(msg, err) {
+  const t = document.createElement('div'); t.className = 'toast' + (err ? ' err' : ''); t.textContent = msg;
+  $('#toast').appendChild(t); setTimeout(() => t.remove(), err ? 5000 : 2200);
+}
+
+/* ---------- boot ---------- */
+(function boot() {
+  if (DEMO) { load(); return; }
+  const saved = store.get('tw_crm_token');
+  if (saved && tokenExp(saved) > Date.now() + 60000) {
+    S.token = saved; render();
+    load().catch(e => showSignIn(e.auth ? '' : e.message));
+  } else showSignIn();
+})();
+
+})();
+</script>
+</body>
+</html>
