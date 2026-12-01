@@ -101,6 +101,7 @@ h1{font-size:22px;font-weight:600;margin:0;letter-spacing:-.01em}
 .due-over{color:var(--red);font-weight:600}
 .due-today{color:var(--amber);font-weight:600}
 .due-soon{color:var(--ink2)}
+.chip-post{background:var(--job-soft);border-color:transparent;color:var(--job)}
 .chip{font-size:11.5px;background:var(--bg);border:1px solid var(--line);color:var(--ink2);padding:1px 7px;border-radius:99px;white-space:nowrap}
 .pri{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--faint);flex:none}
 .pri-High{background:var(--red)}.pri-Medium{background:#d39b2a}.pri-Low{background:#b9bcc1}
@@ -265,20 +266,21 @@ const CONTACT_ROLES = ['', 'Champion', 'Decision maker', 'Hiring manager', 'Recr
 const WARMTH = ['', 'Cold', 'Warm', 'Strong'];
 const SOURCES = ['', 'Network', 'Referral', 'Inbound', 'Outbound', 'Recruiter', 'Job posting', 'Event', 'Other'];
 const PRIORITIES = ['High', 'Medium', 'Low'];
+const WORK_MODES = ['', 'Remote', 'Hybrid', 'On-site'];
 const SIZES = ['', '1–50', '51–200', '201–1,000', '1,001–5,000', '5,000+'];
 const FIT = [['', '—'], ['5', '5 · Ideal'], ['4', '4 · Strong'], ['3', '3 · Good'], ['2', '2 · Stretch'], ['1', '1 · Long shot']];
 const STALE_DAYS = 21;
 const FIELDS = {
   Companies: ['name', 'website', 'linkedin', 'industry', 'size', 'location', 'tags', 'notes'],
   Contacts: ['companyId', 'name', 'title', 'role', 'warmth', 'email', 'phone', 'linkedin', 'notes'],
-  Opportunities: ['companyId', 'track', 'title', 'stage', 'value', 'priority', 'fit', 'source', 'primaryContactId', 'nextAction', 'nextDate', 'targetDate', 'lostReason', 'notes'],
+  Opportunities: ['companyId', 'track', 'title', 'stage', 'value', 'priority', 'fit', 'source', 'primaryContactId', 'nextAction', 'nextDate', 'targetDate', 'lostReason', 'notes', 'postingUrl', 'location', 'workMode', 'postedDate'],
   Activities: ['date', 'type', 'companyId', 'contactId', 'opportunityId', 'summary', 'outcome']
 };
 
 /* ---------- state ---------- */
 const S = {
   data: { Companies: [], Contacts: [], Opportunities: [], Activities: [] },
-  view: 'today', track: 'All', q: '', drawer: null, menu: null, form: null,
+  view: 'today', track: 'All', postingsOnly: false, q: '', drawer: null, menu: null, form: null,
   token: null, user: null, sheetUrl: '', loading: true, screen: 'app', pending: [], drag: null
 };
 
@@ -582,10 +584,12 @@ function oppRow(o) {
 /* Pipeline */
 function viewPipeline() {
   const tracks = S.track === 'All' ? ['Client', 'Job'] : [S.track];
-  return toolbar('Pipeline') + tracks.map(board).join('');
+  const showJobs = tracks.includes('Job');
+  const toggle = showJobs ? `<button class="btn ${S.postingsOnly ? 'primary' : ''}" data-act="postings-only" title="Show only job opportunities that have a posting link">Postings only</button>` : '';
+  return toolbar('Pipeline', toggle) + tracks.map(board).join('');
 }
 function board(tr) {
-  const opps = D().Opportunities.filter(o => o.track === tr && match(company(o.companyId)?.name, o.title, o.nextAction, o.notes));
+  const opps = D().Opportunities.filter(o => o.track === tr && (!(S.postingsOnly && tr === 'Job') || o.postingUrl) && match(company(o.companyId)?.name, o.title, o.nextAction, o.notes, o.location));
   const cols = stagesOf(tr).map(st => {
     const items = opps.filter(o => stageDef(o).name === st.name)
       .sort((a, b) => (priRank[a.priority] ?? 1) - (priRank[b.priority] ?? 1) || byNext(a, b));
@@ -601,7 +605,7 @@ function card(o) {
   const c = company(o.companyId);
   return `<div class="card" draggable="true" data-drag="${esc(o.id)}" data-act="open-opp" data-id="${esc(o.id)}">
     <div class="card-co">${esc(c ? c.name : '—')}</div><div class="card-t">${esc(o.title)}</div>
-    <div class="card-f"><span class="pri pri-${esc(o.priority)}" title="${esc(o.priority)} priority"></span>${o.value ? `<span>${money(o.value)}</span>` : ''}<span class="sp"></span>
+    <div class="card-f"><span class="pri pri-${esc(o.priority)}" title="${esc(o.priority)} priority"></span>${o.postingUrl ? '<span class="chip chip-post" title="Has a job posting">Posting</span>' : ''}${o.fit ? `<span title="Fit">Fit ${esc(o.fit)}</span>` : ''}${o.value ? `<span>${money(o.value)}</span>` : ''}<span class="sp"></span>
     ${o.nextDate && isOpen(o) ? `<span class="due ${dueClass(o.nextDate)}">${esc(dueLabel(o.nextDate))}</span>` : ''}</div></div>`;
 }
 
@@ -722,12 +726,15 @@ function drOpp(id) {
       ${o.nextDate ? `<div class="due ${dueClass(o.nextDate)}">${esc(dueLabel(o.nextDate))}${dueLabel(o.nextDate) !== fmtDate(o.nextDate) ? ' · ' + esc(fmtDate(o.nextDate)) : ''}</div>` : ''}</div>
       <button class="btn primary" data-act="log" data-opp="${esc(id)}">Log & set next</button></div>` : ''}
     <div class="dr-actions"><button class="btn" data-act="edit-opp" data-id="${esc(id)}">Edit</button>
+      ${o.postingUrl ? `<a class="btn" href="${esc(href(o.postingUrl))}" target="_blank" rel="noopener">View posting ↗</a>` : ''}
       ${o.nextDate && isOpen(o) ? `<button class="btn ghost" data-act="snooze" data-id="${esc(id)}">Push +1 week</button>` : ''}</div>
     <div class="facts">
       ${fact(job ? 'Target comp' : 'Est. value', money(o.value) + (!job && o.value && isOpen(o) ? ` <span class="muted">(${Math.round((stageDef(o).p || 0) * 100)}%)</span>` : ''))}
       ${fact('Priority', o.priority ? `<span class="pri pri-${esc(o.priority)}"></span> ${esc(o.priority)}` : '')}
       ${fact('Fit', o.fit ? esc(o.fit) + ' / 5' : '')}
       ${fact('Source', esc(o.source))}
+      ${job ? fact('Location', esc([o.location, o.workMode].filter(Boolean).join(' · '))) : ''}
+      ${job && o.postedDate ? fact('Posted', esc(fmtDate(o.postedDate))) : ''}
       ${fact('Primary contact', pc ? `<a href="#" data-act="open-contact" data-id="${esc(pc.id)}">${esc(pc.name)}</a>` : '')}
       ${fact(job ? 'Target start' : 'Target close', esc(fmtDate(o.targetDate)))}
       ${fact('In stage', days !== null ? days + (days === 1 ? ' day' : ' days') : '')}
@@ -894,6 +901,12 @@ function formOpp(o, preset = {}) {
         { k: 'source', label: 'Source', type: 'select', options: SOURCES, half: true },
         { k: 'primaryContactId', label: 'Primary contact', type: 'select', options: contactOpts(v.companyId), half: true },
         { k: 'targetDate', label: job ? 'Target start' : 'Target close', type: 'date', half: true },
+        ...(job ? [
+          { type: 'section', label: 'Job posting' },
+          { k: 'postingUrl', label: 'Posting link', type: 'url', ph: 'https://…' },
+          { k: 'location', label: 'Location', half: true, ph: 'e.g. San Francisco / NYC' },
+          { k: 'workMode', label: 'Work mode', type: 'select', options: WORK_MODES, half: true },
+          { k: 'postedDate', label: 'Posted', type: 'date', half: true }] : []),
         { type: 'section', label: 'Next step' },
         { k: 'nextAction', label: 'What', half: true, ph: job ? 'e.g. Send thank-you note' : 'e.g. Send case study' },
         { k: 'nextDate', label: 'Due', type: 'date', half: true },
@@ -973,11 +986,11 @@ function moveStage(o, stage) {
 }
 
 function exportCsv() {
-  const cols = ['company', 'track', 'title', 'stage', 'value', 'priority', 'fit', 'source', 'primaryContact', 'nextAction', 'nextDate', 'targetDate', 'lastTouch', 'notes'];
+  const cols = ['company', 'track', 'title', 'stage', 'value', 'priority', 'fit', 'source', 'primaryContact', 'nextAction', 'nextDate', 'targetDate', 'lastTouch', 'postingUrl', 'location', 'workMode', 'postedDate', 'notes'];
   const rows = D().Opportunities.map(o => ({
     company: company(o.companyId)?.name || '', track: o.track, title: o.title, stage: o.stage, value: o.value, priority: o.priority, fit: o.fit,
     source: o.source, primaryContact: contact(o.primaryContactId)?.name || '', nextAction: o.nextAction, nextDate: o.nextDate,
-    targetDate: o.targetDate, lastTouch: lastTouch('opportunityId', o.id), notes: o.notes
+    targetDate: o.targetDate, lastTouch: lastTouch('opportunityId', o.id), postingUrl: o.postingUrl, location: o.location, workMode: o.workMode, postedDate: o.postedDate, notes: o.notes
   }));
   const q = s => `"${String(s ?? '').replace(/"/g, '""')}"`;
   const csv = [cols.join(','), ...rows.map(r => cols.map(c => q(r[c])).join(','))].join('\n');
@@ -990,6 +1003,7 @@ function exportCsv() {
 const H = {
   nav: d => { S.view = d.v; S.q = ''; S.menu = null; render(); window.scrollTo(0, 0); },
   track: d => { S.track = d.v; render(); },
+  'postings-only': () => { S.postingsOnly = !S.postingsOnly; render(); },
   'new-menu': () => { S.menu = S.menu === 'new' ? null : 'new'; render(); },
   'user-menu': () => { S.menu = S.menu === 'user' ? null : 'user'; render(); },
   'open-company': (d, el, e) => { e.preventDefault(); S.drawer = { type: 'company', id: d.id }; render(); },
