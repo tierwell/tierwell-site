@@ -3,36 +3,84 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tierwell</title>
-<meta name="description" content="Tierwell advises software companies on how to build, price and sell data products and embedded analytics.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Crect width='22' height='22' fill='%230D1117'/%3E%3Crect x='2' y='13' width='4.5' height='7' fill='%234C8DFF'/%3E%3Crect x='8.75' y='8' width='4.5' height='12' fill='%234C8DFF'/%3E%3Crect x='15.5' y='3' width='4.5' height='17' fill='%234C8DFF'/%3E%3C/svg%3E">
+<title>Tierwell | Data products, pricing &amp; go-to-market strategy</title>
+<meta name="description" content="Tierwell advises software and AI companies on how to build, price, package, and commercialize data products and embedded analytics.">
+<link rel="canonical" href="https://tierwell.ai/">
+<meta name="theme-color" content="#0D1117">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Crect width='22' height='22' fill='%230D1117'/%3E%3Crect x='2' y='13' width='4.5' height='7' fill='%234C8DFF'/%3E%3Crect x='8.75' y='8' width='4.5' height='12' fill='%234C8DFF'/%3E%3Crect x='15.5' y='3' width='4.5' height='17' fill='%234C8DFF'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tierwell">
+<meta property="og:url" content="https://tierwell.ai/">
+<meta property="og:title" content="Tierwell | Turning data products into growth engines">
+<meta property="og:description" content="Tierwell advises software and AI companies on how to build, price, package, and commercialize data products and embedded analytics.">
+<meta property="og:image" content="https://tierwell.ai/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tierwell: Turning data products into growth engines.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Tierwell | Turning data products into growth engines">
+<meta name="twitter:description" content="Tierwell advises software and AI companies on how to build, price, package, and commercialize data products and embedded analytics.">
+<meta name="twitter:image" content="https://tierwell.ai/og-image.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300;6..72,400;6..72,500&family=Hanken+Grotesk:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,300&family=Hanken+Grotesk:wght@400;500;600&display=swap">
 <style>
-  :root { --accent: #4C8DFF; --bg: #0D1117; --text: #E8EAED; --muted: #B7BEC8; --faint: #8B94A1; --rule: #222A35; }
+  :root { --accent: #4C8DFF; --bg: #0D1117; --text: #E8EAED; --muted: #B7BEC8; --faint: #8B94A1; --rule: #222A35; --serif: 'Newsreader', Georgia, serif; }
   * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
   html, body { margin: 0; background: var(--bg); }
-  body { font-family: 'Hanken Grotesk', system-ui, sans-serif; color: var(--text); font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  body { font-family: 'Hanken Grotesk', system-ui, sans-serif; color: var(--text); font-size: 17px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
   a { color: var(--text); }
   a:hover { color: #FFFFFF; }
-  .wrap { min-height: 100vh; max-width: 1200px; margin: 0 auto; padding: 36px 56px 32px; display: flex; flex-direction: column; gap: 56px; }
-  header, footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 32px; }
-  header { padding-bottom: 28px; border-bottom: 1px solid var(--rule); }
-  footer { padding-top: 24px; border-top: 1px solid var(--rule); align-items: baseline; }
+  p, h1, h2, h3, ul { margin: 0; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 36px 56px 40px; }
+
+  header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 32px; padding-bottom: 28px; border-bottom: 1px solid var(--rule); }
   .brand { display: flex; align-items: center; gap: 14px; font-weight: 600; font-size: 15px; letter-spacing: 0.32em; }
-  main { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; gap: 72px; }
-  .intro { display: flex; flex-direction: column; gap: 28px; max-width: 860px; }
-  h1 { margin: 0; font-family: 'Newsreader', Georgia, serif; font-weight: 300; font-size: clamp(40px, 5.4vw, 74px); line-height: 1.08; letter-spacing: -0.015em; }
+  .nav-link { font-size: 14px; color: var(--muted); text-decoration: none; }
+
+  section { border-top: 1px solid var(--rule); padding: 72px 0 88px; }
+  .hero { border-top: 0; padding: 112px 0 104px; display: flex; flex-direction: column; gap: 32px; }
+  h1 { font-family: var(--serif); font-weight: 300; font-size: clamp(44px, 6vw, 84px); line-height: 1.04; letter-spacing: -0.02em; max-width: 920px; }
   h1 em { color: var(--accent); }
-  .lede { margin: 0; font-size: 19px; max-width: 600px; color: var(--muted); }
-  .areas { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 32px 48px; border-top: 1px solid var(--rule); padding-top: 32px; }
-  .areas p { margin: 0 0 8px; font-size: 13px; color: var(--faint); }
-  .areas h2 { margin: 0; font-family: 'Newsreader', Georgia, serif; font-weight: 400; font-size: 24px; line-height: 1.25; }
-  .inquiry { margin: 0; font-size: 15px; color: var(--muted); }
-  .inquiry a { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 4px; }
-  .copy { font-size: 13px; color: var(--faint); }
-  @media (max-width: 640px) { .wrap { padding: 28px 24px; gap: 40px; } main { gap: 48px; } }
+  .lede { font-size: 21px; line-height: 1.55; max-width: 720px; }
+  .sub { max-width: 680px; color: var(--muted); }
+
+  h2 { font-family: var(--serif); font-weight: 400; font-size: 40px; line-height: 1.15; letter-spacing: -0.01em; }
+  .split { display: flex; flex-wrap: wrap; gap: 32px 80px; }
+  .split > .left { flex: 1 1 300px; display: flex; flex-direction: column; gap: 20px; }
+  .split > .right { flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 20px; color: var(--muted); }
+  .muted { color: var(--muted); }
+
+  .services { display: flex; flex-direction: column; gap: 48px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 0 64px; }
+  .service { display: flex; flex-direction: column; gap: 10px; padding: 28px 0 36px; border-top: 1px solid var(--rule); }
+  .num { font-size: 13px; color: var(--faint); }
+  h3 { font-family: var(--serif); font-weight: 400; font-size: 26px; line-height: 1.25; }
+  .service p:last-child { color: var(--muted); }
+
+  .label { font-size: 14px; color: var(--faint); }
+  .focus { padding: 0; list-style: none; font-family: var(--serif); font-size: 22px; line-height: 1.35; color: var(--text); }
+  .focus li { padding: 18px 0; border-top: 1px solid var(--rule); }
+  .focus li:last-child { border-bottom: 1px solid var(--rule); }
+  .lead { font-size: 19px; color: var(--text); }
+
+  .contact { padding: 88px 0 104px; display: flex; flex-direction: column; gap: 24px; }
+  .contact h2 { font-weight: 300; font-size: clamp(40px, 5vw, 64px); line-height: 1.1; letter-spacing: -0.015em; }
+  .contact p { font-size: 19px; max-width: 680px; color: var(--muted); }
+  .email { align-self: flex-start; margin-top: 8px; font-family: var(--serif); font-size: clamp(26px, 3vw, 38px); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 8px; overflow-wrap: anywhere; }
+
+  footer { padding-top: 24px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--faint); }
+
+  @media (max-width: 640px) {
+    .wrap { padding: 28px 24px 32px; }
+    .hero { padding: 72px 0 72px; }
+    section { padding: 56px 0 64px; }
+    h2 { font-size: 34px; }
+    .grid { grid-template-columns: 1fr; }
+  }
 </style>
 </head>
 <body>
@@ -42,24 +90,77 @@
       <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="1" y="13" width="5" height="8" fill="#4C8DFF"/><rect x="8.5" y="7" width="5" height="14" fill="#4C8DFF"/><rect x="16" y="1" width="5" height="20" fill="#4C8DFF"/></svg>
       <span>TIERWELL</span>
     </div>
+    <a class="nav-link" href="#contact">Let's Talk</a>
   </header>
 
   <main>
-    <div class="intro">
-      <h1>Strategy for companies turning data and analytics into <em>revenue</em>.</h1>
-      <p class="lede">Tierwell advises software companies on how to build, price and sell data products and embedded analytics.</p>
-    </div>
-    <div class="areas">
-      <div><p>01</p><h2>Data products &amp; embedded analytics</h2></div>
-      <div><p>02</p><h2>Pricing &amp; packaging</h2></div>
-      <div><p>03</p><h2>Go-to-market strategy</h2></div>
-    </div>
+    <section class="hero">
+      <h1>Turning data products into <em>growth engines</em>.</h1>
+      <p class="lede">Tierwell advises software and AI companies on how to build, price, package, and commercialize data products and embedded analytics.</p>
+      <p class="sub">We bring hands-on operating experience to the intersection of data, technology, and revenue — helping companies turn technical capabilities into differentiated products and sustainable growth.</p>
+    </section>
+
+    <section class="services">
+      <h2>What We Do</h2>
+      <div class="grid">
+        <div class="service">
+          <p class="num">01</p>
+          <h3>Data Products &amp; Embedded Analytics</h3>
+          <p>Developing and commercializing data products that create differentiated customer experiences and new revenue opportunities.</p>
+        </div>
+        <div class="service">
+          <p class="num">02</p>
+          <h3>Pricing &amp; Monetization</h3>
+          <p>Building pricing, packaging, and monetization strategies that align product value with business outcomes.</p>
+        </div>
+        <div class="service">
+          <p class="num">03</p>
+          <h3>Go-to-Market Strategy</h3>
+          <p>Defining target markets, positioning, sales strategies, and commercial models that accelerate growth.</p>
+        </div>
+        <div class="service">
+          <p class="num">04</p>
+          <h3>Fractional Leadership &amp; Advisory</h3>
+          <p>Providing experienced commercial leadership to companies building and scaling data and AI businesses.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="split">
+      <div class="left">
+        <h2>Who We Work With</h2>
+        <p class="muted">We work with founders, executives, and investors building the next generation of data-driven software businesses.</p>
+      </div>
+      <div class="right">
+        <p class="label">Our focus includes:</p>
+        <ul class="focus">
+          <li>AI and data technology companies</li>
+          <li>B2B software and SaaS businesses</li>
+          <li>Companies embedding analytics into their products</li>
+          <li>Investors and portfolio companies developing data monetization strategies</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="split">
+      <div class="left">
+        <h2>Experience That Translates Into Results</h2>
+      </div>
+      <div class="right">
+        <p class="lead">Tierwell brings practical operating experience from building and scaling embedded analytics businesses, developing enterprise go-to-market strategies, and commercializing data products.</p>
+        <p>We understand the technology, the economics, and the commercial challenges involved in turning data into a business.</p>
+        <p>Our approach is intentionally hands-on, collaborative, and focused on measurable outcomes.</p>
+      </div>
+    </section>
+
+    <section class="contact" id="contact">
+      <h2>Let's Talk</h2>
+      <p>Whether you're launching a data product, rethinking your monetization strategy, or scaling an enterprise business, we'd welcome a conversation.</p>
+      <a class="email" href="mailto:inquiries@tierwell.ai">inquiries@tierwell.ai</a>
+    </section>
   </main>
 
-  <footer>
-    <p class="inquiry">For inquiries, contact <a href="mailto:inquiries@tierwell.ai">inquiries@tierwell.ai</a></p>
-    <span class="copy">© 2026 Tierwell, LLC</span>
-  </footer>
+  <footer>© 2026 Tierwell, LLC</footer>
 </div>
 </body>
 </html>
